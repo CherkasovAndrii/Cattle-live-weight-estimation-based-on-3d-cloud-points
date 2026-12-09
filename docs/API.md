@@ -32,8 +32,9 @@ kept in one SQLite file. The model artifact is never modified by the API.
    30–107 kg.
 3. **Calibrate**: `POST /v1/herds/{id}/calibration` fits
    `weight = slope × model + intercept` on the latest weighed scan of each
-   animal. With fewer than 10 animals only the intercept is fitted, and the
-   minimum is 3. In the study, 20 animals brought the error back to within
+   animal. With fewer than 5 animals only the intercept is fitted (from 5, the
+   slope too when it predicts the reference animals better, each left out in
+   turn), and the minimum is 3. In the study, 20 animals brought the error back to within
    1 MAPE point of a herd-specific model in 90–96 % of random reference sets.
 4. **Scan daily**: `POST /v1/herds/{id}/scans` (multipart: `animal_tag`,
    `left`, `right`, `top` PLY files). It takes about 1.2 s per animal on one
@@ -49,14 +50,30 @@ kept in one SQLite file. The model artifact is never modified by the API.
 | field | meaning |
 |---|---|
 | `status` | `trusted`: use the weight. `flagged`: a weight is returned, but `reasons` says why it is outside the validated range (herd not calibrated, body volume outside the training range, too few points in a view, a camera noisier or losing more pixels than the training cameras, the three views may not show the same animal). `refused`: no weight; rescan (no animal or floor in a view, or the three views contradict each other). |
-| `weight_kg`, `lower_kg`, `upper_kg` | herd-corrected weight and its 90 % interval |
+| `weight_kg`, `lower_kg`, `upper_kg` | herd-corrected weight and its 90 % interval; the bounds are `null` when the herd's calibration has too few reference animals for an interval (fewer than 9 at 90 %) |
+| `interval_status` | `ok` (bounds are a 90 % interval), `unavailable` (a weight without an interval; `reasons` says why), `none` (refused, no weight) |
 | `raw_weight_kg` | model output before the herd correction (kept so the herd can be recalibrated without re-processing clouds) |
 | `calibration_id` | which herd correction was applied |
 
 The interval after calibration comes from leave-one-out residuals of the
-correction on the reference animals (split conformal). It is never narrower
-than the model's own ±42 kg. With 20 reference animals expect about ±50–95 kg,
-the same range H4 in `reports/results.md` found for transfer.
+correction on the reference animals (split conformal); every LOO refit uses
+the same rule as the full fit. The rule: intercept only below 5 animals; from
+5 on, slope and intercept when they predict the reference animals better than
+the intercept alone, each animal left out in turn, and the reference
+predictions span at least 10 kg (`reports/experiments/calibration_rule`). It is
+never narrower than the model's own interval. A split-conformal 90 % interval
+needs at least 9 residuals: with 3–8 reference animals the weight is still
+corrected but the calibration has no interval (`interval_half_width_kg: null`,
+`interval_status: insufficient_reference`) and scans are flagged. With 20
+reference animals expect about ±49–53 kg at 90–95 % coverage on the public
+herds (H4, deployed procedure, in `reports/results.md`).
+
+A calibration also stores its level, rule (`method`), interval method, the
+range of the reference animals' model outputs and the `model_id` of the model
+it was fitted for. A calibration made for another model is not applied: the
+scan is flagged with "recalibrate". Databases from the previous version are
+migrated on start-up (schema version 2): their widths for fewer than 9
+animals are dropped, the rest are kept and labelled `legacy-loo`.
 
 Refused scans are stored as well, so a station's refusal rate can be watched
 (`scans_by_status` in the herd status). Each scan also keeps its feature row

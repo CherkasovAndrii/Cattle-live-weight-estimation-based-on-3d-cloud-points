@@ -1,0 +1,45 @@
+{
+  "experiment": "refusal",
+  "created_utc": "2026-12-09T19:49:23+00:00",
+  "command": "python /home/user/Cattle-live-weight-estimation-based-on-3d-cloud-points/src/cattle3d/research/refusal.py",
+  "code_sha": "983e603c2cab52d342699ac4e980e56d4c67b780",
+  "code_dirty": true,
+  "datasets": {},
+  "python": "3.13.18",
+  "packages": {
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1",
+    "lightgbm": "4.7.0",
+    "cattle3d": "0.1.0"
+  },
+  "params": {
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "draws": 300,
+    "k": 20,
+    "coverages": [
+      1.0,
+      0.95,
+      0.9,
+      0.8,
+      0.7,
+      0.6,
+      0.5
+    ],
+    "scores": [
+      "members",
+      "novelty",
+      "volume",
+      "border",
+      "lr"
+    ]
+  },
+  "exploratory": true
+}

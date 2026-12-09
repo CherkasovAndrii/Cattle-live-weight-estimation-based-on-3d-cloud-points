@@ -23,7 +23,6 @@ from cattle3d.modeling.calibration import (
     DriftCheck,
     HerdCorrection,
     check_drift,
-    fit_correction,
 )
 from cattle3d.modeling.weight_model import WeightModel
 from cattle3d.pipeline import analyse_clouds, features_from_clouds
@@ -102,8 +101,14 @@ def _analyse(clouds: dict[View, OrganizedCloud], station: Rig | None) -> _Analys
     return _Analysis(features, traces, quality, merged, analyse_ms)
 
 
-def _correction(c: Calibration | None) -> HerdCorrection | None:
-    return None if c is None else HerdCorrection(c.slope, c.intercept_kg, c.n_reference, c.half_width_kg)
+def herd_correction(c: Calibration | None) -> HerdCorrection | None:
+    if c is None:
+        return None
+    raw_range = None if c.raw_min_kg is None or c.raw_max_kg is None else (c.raw_min_kg, c.raw_max_kg)
+    return HerdCorrection(
+        c.slope, c.intercept_kg, c.n_reference, c.half_width_kg, alpha=c.alpha, method=c.method,
+        interval_method=c.interval_method, raw_range_kg=raw_range, model_id=c.model_id,
+    )
 
 
 def _check_weight(weight_kg: float) -> float:
@@ -215,7 +220,7 @@ class WeightService:
             _check_weight(scale_weight_kg)
         calibration = self.store.current_calibration(herd_id)
         calibration_id = None if calibration is None else calibration.id
-        version = self.model.package_version
+        version = f"{self.model.package_version}/{self.model.model_id}"
         analysis: _Analysis | None
         try:
             analysis = analyse()
@@ -226,7 +231,7 @@ class WeightService:
         else:
             row = pd.DataFrame([analysis.features])
             raw = float(self.model.raw_predict(row)[0])
-            prediction = self.model.predict(row, correction=_correction(calibration))[0]
+            prediction = self.model.predict(row, correction=herd_correction(calibration))[0]
             reasons = prediction.reason.split("; ") if prediction.reason else []
             reasons += analysis.reasons
             if calibration is None:
@@ -263,13 +268,27 @@ class WeightService:
 
     # ---- calibration ---------------------------------------------------------------
     def calibrate(self, herd_id: int) -> Calibration:
-        """Fit the herd correction from the latest weighed scan of each animal."""
+        """Fit the herd correction from the latest weighed scan of each animal.
+
+        The model output is recomputed from each scan's stored features with
+        the current model (the stored raw weight may come from an earlier
+        model); scans without stored features keep their stored raw weight.
+        """
         self.herd(herd_id)
         reference = self.store.reference_weighings(herd_id)
+        features = self.store.scan_features([s.id for s in reference])
         raw = np.array([s.raw_weight_kg for s in reference], float)
+        with_features = [i for i, s in enumerate(reference) if s.id in features]
+        if with_features:
+            rows = pd.DataFrame([features[reference[i].id] for i in with_features])
+            raw[with_features] = self.model.raw_predict(rows)
         weight = np.array([s.scale_weight_kg for s in reference], float)
         try:
-            c = fit_correction(raw, weight, self.model.alpha, self.model.interval_half_width_kg)
+            c = self.model.fit_herd_correction(raw, weight)
         except ValueError as exc:
             raise InvalidRequestError(str(exc)) from exc
-        return self.store.add_calibration(herd_id, c.slope, c.intercept_kg, c.n_reference, c.half_width_kg)
+        lo, hi = c.raw_range_kg or (None, None)
+        return self.store.add_calibration(
+            herd_id, c.slope, c.intercept_kg, c.n_reference, c.half_width_kg, c.alpha, c.method,
+            c.interval_method, lo, hi, c.model_id,
+        )

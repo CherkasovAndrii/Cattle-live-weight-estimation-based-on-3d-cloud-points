@@ -15,6 +15,9 @@ from scipy.stats import wilcoxon
 
 @dataclass(frozen=True)
 class Metrics:
+    """Error metrics; ``bias`` is prediction minus scale weight (the drift
+    check in ``modeling.calibration`` uses the opposite sign)."""
+
     n: int
     mae: float
     rmse: float
@@ -24,6 +27,9 @@ class Metrics:
     max_abs: float
     r2: float
     weight_sd: float
+    median_abs: float = float("nan")
+    within_20kg: float = float("nan")  # share of animals with |error| <= 20 kg
+    within_5pct: float = float("nan")  # share with |error| <= 5 % of the scale weight
 
     def as_row(self) -> dict[str, float]:
         return self.__dict__.copy()
@@ -45,6 +51,9 @@ def metrics(y_true: np.ndarray, y_pred: np.ndarray) -> Metrics:
         max_abs=float(abs_err.max()),
         r2=1.0 - ss_res / ss_tot if ss_tot > 0 else float("nan"),
         weight_sd=float(y_true.std(ddof=1)),
+        median_abs=float(np.median(abs_err)),
+        within_20kg=float((abs_err <= 20).mean()),
+        within_5pct=float((abs_err <= 0.05 * y_true).mean()),
     )
 
 

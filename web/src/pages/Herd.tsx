@@ -8,7 +8,7 @@ import type { Scan, ScanStatus } from "../api/types";
 import { Card, ErrorBox, KeyValues, Loading, Pill } from "../components/ui";
 import { PhoneLinks, phoneLinks } from "../components/PhoneLinks";
 import { useApp, useHerdSummary } from "../lib/state";
-import { errorUk, fmt, parseKg, when } from "../lib/text";
+import { errorUk, fmt, intervalText, parseKg, when } from "../lib/text";
 import { driftText } from "./Overview";
 
 function WeighingCell({ scan }: { scan: Scan }) {
@@ -53,7 +53,7 @@ export function Herd() {
     setBusy(true); setErr(null); setMsg(null);
     try {
       const r = await api.calibrate(herdId);
-      setMsg(`Стадо відкалібровано за ${r.n_reference} тваринами. Нові зважування використовують поправку, інтервал ±${fmt(r.interval_half_width_kg, 1)} кг.`);
+      setMsg(`Стадо відкалібровано за ${r.n_reference} тваринами. Нові зважування використовують поправку, ${intervalText(r)}.`);
       changed();
     } catch (e) { setErr(errorUk(e)); } finally { setBusy(false); }
   };
@@ -76,14 +76,14 @@ export function Herd() {
             <KeyValues rows={[
               ["Поправка", `${fmt(c.slope, 3)} × прогноз ${c.intercept_kg >= 0 ? "+" : "−"} ${fmt(Math.abs(c.intercept_kg), 1)} кг`],
               ["Контрольних тварин", fmt(c.n_reference)],
-              ["Інтервал після калібрування", `±${fmt(c.interval_half_width_kg, 1)} кг`],
+              ["Інтервал після калібрування", intervalText(c)],
               ["Дата", when(c.created_utc)],
             ]} />
           ) : <p className="warn-note">Стадо не відкалібровано: оцінки позначаються як недовірені.</p>}
           <button type="button" className="btn primary" onClick={calibrate} disabled={busy || status.n_reference_animals < 3}>
             {c ? "Перекалібрувати" : "Відкалібрувати"}
           </button>
-          {status.n_reference_animals < 10 && <p className="small muted">До 10 контрольних тварин система уточнює лише зсув; нахил підбирається з 10 тварин, щонайменше потрібно 3.</p>}
+          {status.n_reference_animals < 10 && <p className="small muted">До 5 контрольних тварин система уточнює лише зсув; з 5 тварин додає нахил, якщо він краще передбачає контрольних тварин (перевірка з виключенням по одній), щонайменше потрібно 3. 90 % інтервал з’являється з 9 контрольних тварин.</p>}
           {msg && <p className="ok-note">{msg}</p>}
           <ErrorBox text={err} />
         </Card>

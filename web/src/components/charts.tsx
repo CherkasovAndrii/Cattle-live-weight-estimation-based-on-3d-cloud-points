@@ -39,8 +39,10 @@ export function WeightHistory({ scans }: { scans: Scan[] }) {
   const x = (i: number) => PAD.l + (pts.length === 1 ? (W - PAD.l - PAD.r) / 2 : (i * (W - PAD.l - PAD.r)) / (pts.length - 1));
   const y = (v: number) => PAD.t + ((hi - v) * (H - PAD.t - PAD.b)) / (hi - lo);
   const est = pts.map((s, i) => [i, s] as const).filter(([, s]) => s.weight_kg != null);
-  const band = est.length > 1
-    ? `M${est.map(([i, s]) => `${x(i)},${y(s.upper_kg!)}`).join("L")}L${[...est].reverse().map(([i, s]) => `${x(i)},${y(s.lower_kg!)}`).join("L")}Z`
+  // Weights without an interval (too few reference weighings) get a dot but no band.
+  const bounded = est.filter(([, s]) => s.lower_kg != null && s.upper_kg != null);
+  const band = bounded.length > 1
+    ? `M${bounded.map(([i, s]) => `${x(i)},${y(s.upper_kg!)}`).join("L")}L${[...bounded].reverse().map(([i, s]) => `${x(i)},${y(s.lower_kg!)}`).join("L")}Z`
     : "";
   const every = Math.max(1, Math.ceil(pts.length / 6));
   return (
@@ -51,7 +53,7 @@ export function WeightHistory({ scans }: { scans: Scan[] }) {
         {est.length > 1 && <path d={`M${est.map(([i, s]) => `${x(i)},${y(s.weight_kg!)}`).join("L")}`} className="line" />}
         {est.map(([i, s]) => (
           <g key={s.id}>
-            {est.length === 1 && <line x1={x(i)} x2={x(i)} y1={y(s.lower_kg!)} y2={y(s.upper_kg!)} className="whisker" />}
+            {est.length === 1 && s.lower_kg != null && s.upper_kg != null && <line x1={x(i)} x2={x(i)} y1={y(s.lower_kg)} y2={y(s.upper_kg)} className="whisker" />}
             <circle cx={x(i)} cy={y(s.weight_kg!)} r={4.5} className={`dot ${s.status}`}><title>{`${day(s.created_utc)}: ${fmt(s.weight_kg)} кг`}</title></circle>
           </g>
         ))}

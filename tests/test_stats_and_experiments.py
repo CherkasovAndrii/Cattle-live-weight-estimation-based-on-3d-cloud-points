@@ -65,3 +65,63 @@ def test_recalibration_removes_a_constant_bias():
     intercept = {p.k: p for p in curve if p.mode == "intercept"}
     assert abs(intercept[30].bias_mean) < 5
     assert intercept[30].mae_mean < 15 < np.abs(pred - y).mean()
+
+
+# ---- T04: the split unit is the animal; T02: H4 on the deployed procedure -------------------
+def _herd_table(n=60, seed=0, herd="h", shift=0.0):
+    import pandas as pd
+
+    from cattle3d.modeling.models import PHYSICS_FEATURE, VOLUME_FEATURES
+
+    rng = np.random.default_rng(seed)
+    volume = rng.uniform(0.6, 1.1, n)
+    data = {name: volume * rng.uniform(0.9, 1.1) + rng.normal(0, 0.01, n) for name in VOLUME_FEATURES}
+    data[PHYSICS_FEATURE] = volume
+    df = pd.DataFrame(data)
+    df["weight_kg"] = 600 * volume + shift + rng.normal(0, 10, n)
+    df["herd"], df["animal_id"] = herd, [str(i) for i in range(n)]
+    return df
+
+
+def test_two_rows_of_one_animal_are_refused():
+    import pandas as pd
+
+    from cattle3d.evaluation.experiments import require_one_row_per_animal
+    from cattle3d.evaluation.study import run_study
+
+    df = _herd_table(10)
+    require_one_row_per_animal(df)
+    twice = pd.concat([df, df.iloc[[3]]])
+    with pytest.raises(ValueError, match="share an animal"):
+        require_one_row_per_animal(twice)
+    with pytest.raises(ValueError, match="share an animal"):
+        run_study(twice)
+    require_one_row_per_animal(pd.concat([df, df.assign(herd="other")]))  # same id in another herd is fine
+
+
+def test_saved_fold_assignments_are_the_splits_the_study_uses():
+    from sklearn.dummy import DummyRegressor
+
+    from cattle3d.evaluation.experiments import fold_assignments, oof_predictions
+
+    ids = [f"a{i}" for i in range(23)]
+    folds = fold_assignments(ids, seeds=(0, 1))
+    assert len(folds) == 2 * 23 and folds.groupby("repeat")["animal_id"].nunique().eq(23).all()
+    y = np.arange(23.0)
+    oof = oof_predictions(lambda s: DummyRegressor(), np.zeros((23, 1)), y, seeds=(0,), n_jobs=1)[0]
+    f0 = folds[folds["repeat"] == 0].set_index("animal_id")["fold"]
+    for fold in range(5):
+        test = np.array([f0[i] == fold for i in ids])
+        assert np.allclose(oof[test], y[~test].mean())  # trained on exactly the other folds
+
+
+def test_deployed_transfer_scores_the_api_correction():
+    from cattle3d.evaluation.study import deployed_transfer
+
+    source, target = _herd_table(60, 0, "a"), _herd_table(60, 1, "b", shift=60.0)
+    rows = deployed_transfer(source, target, ks=(5, 20), draws=20)
+    uncal, k5, k20 = rows
+    assert uncal.k == 0 and uncal.mae > 40
+    assert k5.share_unavailable == 1.0 and k5.coverage is None and "intercept" in k5.method
+    assert k20.share_unavailable == 0.0 and k20.mae < 25 and 0.5 < k20.coverage <= 1.0
+    assert k20.groups == 20 and k20.n_test == 40
