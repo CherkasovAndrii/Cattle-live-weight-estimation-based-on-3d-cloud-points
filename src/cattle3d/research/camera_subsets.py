@@ -20,10 +20,13 @@ from pathlib import Path
 
 import numpy as np
 
-from cattle3d.evaluation.experiments import oof_predictions
-from cattle3d.evaluation.stats import holm, paired_comparison
+import pandas as pd
+
+from cattle3d.evaluation.experiments import draw_reference, fit_predict, oof_predictions
+from cattle3d.evaluation.stats import bootstrap_ci, holm, paired_comparison
 from cattle3d.io.datasets import HERD_A, HERD_B
-from cattle3d.modeling.models import VOLUME_FEATURES, deployable_model, robust_linear_model
+from cattle3d.modeling.calibration import fit_correction
+from cattle3d.modeling.models import VOLUME_FEATURES, deployable_model, ensemble_model, robust_linear_model
 from cattle3d.research.common import EXPERIMENTS, FEATURES, load_table, md_table, write_manifest
 
 MARGIN_KG = 2.5
@@ -50,12 +53,64 @@ SUBSETS: dict[str, tuple[str, ...]] = {
     "R": _side_only("right"),
 }
 CONFIRMATORY = ("T", "TL", "TR")
+TRANSFER_SUBSETS = ("TLR (deployed)", "T", "TL", "TR")
+TRANSFER_KS = (0, 10, 20)
+NAMES = {HERD_A: "Angus", HERD_B: "Hereford"}
+
+
+def transfer_subsets(herds: dict[str, pd.DataFrame], draws: int) -> list[dict]:
+    """Each subset's ensemble trained on one herd, scored on the other:
+    zero-shot and after the API correction on k random target animals (the
+    same draws for every subset). ΔMAE = subset − TLR; its range over draws
+    (k > 0) or bootstrap CI over animals (k = 0)."""
+    rows = []
+    for s, t in ((HERD_A, HERD_B), (HERD_B, HERD_A)):
+        src, tgt = herds[s], herds[t]
+        y = tgt["weight_kg"].to_numpy(float)
+        raw = {name: fit_predict(lambda seed, c=SUBSETS[name]: ensemble_model(c, seed),
+                                 src[list(SUBSETS[name])].to_numpy(float), src["weight_kg"].to_numpy(float),
+                                 tgt[list(SUBSETS[name])].to_numpy(float)) for name in TRANSFER_SUBSETS}
+        for k in TRANSFER_KS:
+            if k == 0:
+                errs = {n: np.abs(raw[n] - y) for n in TRANSFER_SUBSETS}
+                for n in TRANSFER_SUBSETS:
+                    row = {"direction": f"{NAMES[s]} → {NAMES[t]}", "k": 0, "cameras": n,
+                           "MAE kg": f"{errs[n].mean():.1f}"}
+                    if n != TRANSFER_SUBSETS[0]:
+                        d = bootstrap_ci(errs[n] - errs[TRANSFER_SUBSETS[0]])
+                        row["ΔMAE vs TLR"] = f"{d.estimate:+.2f} [{d.low:+.2f}, {d.high:+.2f}]"
+                        row["non-inferior (≤ 2.5 kg)"] = "yes" if d.high < MARGIN_KG else "no"
+                    else:
+                        row["ΔMAE vs TLR"], row["non-inferior (≤ 2.5 kg)"] = "—", "—"
+                    rows.append(row)
+                continue
+            rng = np.random.default_rng(k)
+            maes: dict[str, list[float]] = {n: [] for n in TRANSFER_SUBSETS}
+            for _ in range(draws):
+                ref, rest = draw_reference(rng, y.size, k)
+                for n in TRANSFER_SUBSETS:
+                    c = fit_correction(raw[n][ref], y[ref])
+                    maes[n].append(float(np.abs(c.apply(raw[n][rest]) - y[rest]).mean()))
+            base = np.array(maes[TRANSFER_SUBSETS[0]])
+            for n in TRANSFER_SUBSETS:
+                m = np.array(maes[n])
+                row = {"direction": f"{NAMES[s]} → {NAMES[t]}", "k": k, "cameras": n, "MAE kg": f"{m.mean():.1f}"}
+                if n != TRANSFER_SUBSETS[0]:
+                    d = m - base
+                    lo, hi = np.percentile(d, [2.5, 97.5])
+                    row["ΔMAE vs TLR"] = f"{d.mean():+.2f} [{lo:+.2f}, {hi:+.2f}]"
+                    row["non-inferior (≤ 2.5 kg)"] = "yes" if hi < MARGIN_KG else "no"
+                else:
+                    row["ΔMAE vs TLR"], row["non-inferior (≤ 2.5 kg)"] = "—", "—"
+                rows.append(row)
+    return rows
 
 
 def main(argv: list[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--features", default=FEATURES, type=Path)
     ap.add_argument("--seeds", type=int, default=5)
+    ap.add_argument("--draws", type=int, default=300)
     ap.add_argument("--out", default=EXPERIMENTS / "camera_subsets", type=Path)
     args = ap.parse_args(argv)
     seeds = tuple(range(args.seeds))
@@ -91,7 +146,8 @@ def main(argv: list[str] | None = None) -> None:
                         for a, w, q in zip(df["animal_id"], y, p)]
     adjusted = holm(pvals)
     args.out.mkdir(parents=True, exist_ok=True)
-    import pandas as pd
+    herds = {h: table[table["herd"] == h].reset_index(drop=True) for h in (HERD_A, HERD_B)}
+    transfer_rows = transfer_subsets(herds, args.draws)
 
     pd.DataFrame(records).to_csv(args.out / "predictions.csv", index=False)
     report = [
@@ -104,9 +160,14 @@ def main(argv: list[str] | None = None) -> None:
         + "; ".join(f"{k}: {v:.3f}" for k, v in adjusted.items()) + ".", "",
         "Caveat: the side-camera features are the same three numbers in every subset that has a side camera; "
         "a model built for one or two cameras (e.g. a side-view volume) was not tried.", "",
+        "## Transfer between herds", "",
+        "Ensemble of each subset trained on the source herd. k = 0: zero-shot, bootstrap CI over target animals. "
+        f"k > 0: the API correction on k random target animals, {args.draws} draws shared by all subsets; range "
+        "over draws.", "", md_table(transfer_rows), "",
     ]
     (args.out / "report.md").write_text("\n".join(report))
-    write_manifest(args.out, "camera_subsets", {"seeds": seeds, "margin_kg": MARGIN_KG,
+    write_manifest(args.out, "camera_subsets", {"seeds": seeds, "margin_kg": MARGIN_KG, "draws": args.draws,
+                                                "transfer_ks": TRANSFER_KS,
                                                 "subsets": {k: list(v) for k, v in SUBSETS.items()}})
     print("\n".join(report))
 

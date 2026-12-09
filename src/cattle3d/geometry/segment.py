@@ -49,6 +49,11 @@ class SegmentationConfig:
     min_fragment_pixels: int = 40
     merge_distance_m: float = 0.10
     seed: int = 0
+    # Station constant for the top camera: the direction the animals face in
+    # the chute, in that camera's own frame. It is fixed when the station is
+    # built, so it is configuration, not something to learn from labels.
+    # None: the head end is guessed per scan from the body's shape.
+    head_toward: tuple[float, float, float] | None = None
 
 
 # Expected floor normal in camera coordinates, up to sign. Side cameras are
@@ -188,9 +193,21 @@ def _merge_fragments(
     return merged
 
 
-def body_axes(points: np.ndarray, floor: Plane) -> tuple[np.ndarray, np.ndarray]:
+# The station direction must lie within 60 degrees of the body axis to decide
+# the head end; a chute set up across the camera's x axis with x as the
+# configured direction would otherwise flip animals at random.
+MIN_HEAD_ALIGNMENT = 0.5
+
+
+def body_axes(
+    points: np.ndarray, floor: Plane, toward: np.ndarray | None = None
+) -> tuple[np.ndarray, np.ndarray]:
     """The rigid map camera -> body frame as ``(R, t)``: ``frame = p @ R.T + t``.
-    Rows of R are the body axis, the lateral axis and the floor normal."""
+    Rows of R are the body axis, the lateral axis and the floor normal.
+
+    The body axis points to the side of ``toward`` (camera frame), by default
+    the camera's +x, so the frame does not depend on the sign an eigen solver
+    happens to return."""
     up = floor.normal
     # Any orthonormal basis of the floor plane, then PCA inside it.
     helper = np.array([1.0, 0.0, 0.0]) if abs(up[0]) < 0.9 else np.array([0.0, 1.0, 0.0])
@@ -201,15 +218,35 @@ def body_axes(points: np.ndarray, floor: Plane) -> tuple[np.ndarray, np.ndarray]
     mean = planar.mean(axis=0)
     _, vecs = np.linalg.eigh(np.cov((planar - mean).T))
     axis = vecs[:, -1]
+    ref = np.array([1.0, 0.0, 0.0]) if toward is None else np.asarray(toward, float)
+    if axis[0] * (ref @ e1) + axis[1] * (ref @ e2) < 0:
+        axis = -axis
     lateral = np.array([-axis[1], axis[0]])
     rot = np.stack([axis[0] * e1 + axis[1] * e2, lateral[0] * e1 + lateral[1] * e2, up])
     return rot, np.array([-mean @ axis, -mean @ lateral, floor.d])
 
 
-def body_frame(points: np.ndarray, floor: Plane) -> np.ndarray:
+def body_frame(points: np.ndarray, floor: Plane, toward: np.ndarray | None = None) -> np.ndarray:
     """Rotate floor-relative coordinates so axis 0 is the body's long axis."""
-    rot, shift = body_axes(points, floor)
+    rot, shift = body_axes(points, floor, toward)
     return points @ rot.T + shift
+
+
+def station_head_end(rot: np.ndarray, toward: tuple[float, float, float] | None) -> int:
+    """+1 when the station direction says the head is at the +axis-0 end of
+    the body frame ``rot`` (rows: body axis, lateral, up), 0 when there is no
+    station direction or it is too far from the body axis to tell."""
+    if toward is None:
+        return 0
+    t = np.asarray(toward, float)
+    t = t - (t @ rot[2]) * rot[2]  # its part in the floor plane
+    norm = np.linalg.norm(t)
+    if norm == 0:
+        return 0
+    cos = float(rot[0] @ t) / norm
+    if abs(cos) < MIN_HEAD_ALIGNMENT:
+        return 0
+    return 1 if cos > 0 else -1
 
 
 @dataclass(frozen=True)
@@ -252,14 +289,17 @@ def trace_view(
     cols_with_animal = max(int(animal.any(axis=0).sum()), 1)
     # Edge pixels relative to the animal's extent: ~0 when fully in frame.
     border = float((animal & edge).sum()) / (3 * (rows_with_animal + cols_with_animal))
+    toward = config.head_toward if view is View.TOP else None
+    rot, shift = body_axes(points, floor, None if toward is None else np.asarray(toward, float))
     result = SegmentedView(
         view=view,
-        body_points=body_frame(points, floor),
+        body_points=points @ rot.T + shift,
         floor=floor,
         n_valid_pixels=int(valid.sum()),
         n_components=n_components,
         floor_inlier_ratio=inlier_ratio,
         border_fraction=border,
+        head_end=station_head_end(rot, toward),
     )
     return SegmentationTrace(view, valid, height, above, labels, picked, animal, result)
 

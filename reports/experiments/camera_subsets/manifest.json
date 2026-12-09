@@ -1,8 +1,8 @@
 {
   "experiment": "camera_subsets",
-  "created_utc": "2026-12-09T16:46:49+00:00",
+  "created_utc": "2026-12-09T19:50:09+00:00",
   "command": "python /home/user/Cattle-live-weight-estimation-based-on-3d-cloud-points/src/cattle3d/research/camera_subsets.py",
-  "code_sha": "0cd54b93dad12e350c23fc5f9ac4e768b95d2e9d",
+  "code_sha": "983e603c2cab52d342699ac4e980e56d4c67b780",
   "code_dirty": true,
   "datasets": {},
   "python": "3.13.18",
@@ -23,6 +23,12 @@
       4
     ],
     "margin_kg": 2.5,
+    "draws": 300,
+    "transfer_ks": [
+      0,
+      10,
+      20
+    ],
     "subsets": {
       "TLR (deployed)": [
         "top_trunk_cs_volume",

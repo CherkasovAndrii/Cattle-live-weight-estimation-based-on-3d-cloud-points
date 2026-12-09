@@ -32,8 +32,9 @@ kept in one SQLite file. The model artifact is never modified by the API.
    30–107 kg.
 3. **Calibrate**: `POST /v1/herds/{id}/calibration` fits
    `weight = slope × model + intercept` on the latest weighed scan of each
-   animal. With fewer than 10 animals only the intercept is fitted, and the
-   minimum is 3. In the study, 20 animals brought the error back to within
+   animal. With fewer than 5 animals only the intercept is fitted (from 5, the
+   slope too when it predicts the reference animals better, each left out in
+   turn), and the minimum is 3. In the study, 20 animals brought the error back to within
    1 MAPE point of a herd-specific model in 90–96 % of random reference sets.
 4. **Scan daily**: `POST /v1/herds/{id}/scans` (multipart: `animal_tag`,
    `left`, `right`, `top` PLY files). It takes about 1.2 s per animal on one
@@ -56,8 +57,10 @@ kept in one SQLite file. The model artifact is never modified by the API.
 
 The interval after calibration comes from leave-one-out residuals of the
 correction on the reference animals (split conformal); every LOO refit uses
-the same rule as the full fit (intercept only below 10 animals, slope and
-intercept from 10 when the reference predictions span at least 30 kg). It is
+the same rule as the full fit. The rule: intercept only below 5 animals; from
+5 on, slope and intercept when they predict the reference animals better than
+the intercept alone, each animal left out in turn, and the reference
+predictions span at least 10 kg (`reports/experiments/calibration_rule`). It is
 never narrower than the model's own interval. A split-conformal 90 % interval
 needs at least 9 residuals: with 3–8 reference animals the weight is still
 corrected but the calibration has no interval (`interval_half_width_kg: null`,

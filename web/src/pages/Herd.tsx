@@ -83,7 +83,7 @@ export function Herd() {
           <button type="button" className="btn primary" onClick={calibrate} disabled={busy || status.n_reference_animals < 3}>
             {c ? "Перекалібрувати" : "Відкалібрувати"}
           </button>
-          {status.n_reference_animals < 10 && <p className="small muted">До 10 контрольних тварин система уточнює лише зсув; нахил підбирається з 10 тварин, щонайменше потрібно 3. 90 % інтервал з’являється з 9 контрольних тварин.</p>}
+          {status.n_reference_animals < 10 && <p className="small muted">До 5 контрольних тварин система уточнює лише зсув; з 5 тварин додає нахил, якщо він краще передбачає контрольних тварин (перевірка з виключенням по одній), щонайменше потрібно 3. 90 % інтервал з’являється з 9 контрольних тварин.</p>}
           {msg && <p className="ok-note">{msg}</p>}
           <ErrorBox text={err} />
         </Card>

@@ -117,18 +117,32 @@ def trunk_interval(body: np.ndarray, n_slices: int = N_SLICES, rel_width: float 
     return float(edges[best_start]), float(edges[best_start + best_len])
 
 
-def trunk_profile(body: np.ndarray, lo: float, hi: float, n: int = N_PROFILE) -> dict[str, float]:
-    """Cross-section area, width and back height in ``n`` slices of the trunk.
+def head_end_from_shape(body: np.ndarray, lo: float, hi: float) -> tuple[int, float]:
+    """Which end of axis 0 the head is at (+1 / -1), guessed from shape, and
+    the margin in metres behind the guess.
 
-    Slice 0 is at the shoulders. The body axis from PCA has no head or tail,
-    so the head end is taken as the one that sticks out further beyond the
-    trunk (head and neck are longer than the tail stub). The chest, which tape
-    measurement captures as heart girth, then lands in the first slices.
+    Head and neck stick out further beyond the trunk than the tail stub. The
+    guess fails when the camera cuts the head off or the animal lowers it; a
+    station direction (``SegmentationConfig.head_toward``) avoids the guess.
     """
     along = body[:, 0]
     beyond_lo = lo - np.percentile(along, 0.5)
     beyond_hi = np.percentile(along, 99.5) - hi
-    pos = (hi - along) / (hi - lo) if beyond_hi >= beyond_lo else (along - lo) / (hi - lo)
+    margin = float(beyond_hi - beyond_lo)
+    return (1 if margin >= 0 else -1), abs(margin)
+
+
+def trunk_profile(body: np.ndarray, lo: float, hi: float, n: int = N_PROFILE, head_end: int = 0) -> dict[str, float]:
+    """Cross-section area, width and back height in ``n`` slices of the trunk.
+
+    Slice 0 is at the shoulders, so the chest, which tape measurement captures
+    as heart girth, lands in the first slices. ``head_end`` is the end of
+    axis 0 the head is at (+1 / -1); 0 means guess it from the shape.
+    """
+    if head_end == 0:
+        head_end = head_end_from_shape(body, lo, hi)[0]
+    along = body[:, 0]
+    pos = (hi - along) / (hi - lo) if head_end > 0 else (along - lo) / (hi - lo)
     out: dict[str, float] = {}
     for k in range(n):
         part = body[(pos >= k / n) & (pos < (k + 1) / n)]
@@ -176,7 +190,15 @@ def view_features(seg: SegmentedView) -> dict[str, float]:
         feats["mid_cs_area"] = cross_section_volume(mid) / max(b - a, 1e-6)
         feats["mid_width"] = _spread(mid[:, 1])
         feats["mid_height"] = float(np.percentile(mid[:, 2], 95))
-        feats.update(trunk_profile(body, lo, hi))
+        shape_end, margin = head_end_from_shape(body, lo, hi)
+        head_end = seg.head_end or shape_end
+        # Diagnostics, not model inputs: which end was used, whether the
+        # station said so, and how sure the shape guess was.
+        feats["head_end"] = float(head_end)
+        feats["head_from_station"] = float(seg.head_end != 0)
+        feats["head_shape_agrees"] = float(shape_end == head_end)
+        feats["head_shape_margin"] = margin
+        feats.update(trunk_profile(body, lo, hi, head_end=head_end))
     else:
         feats["side_area"] = profile_area(body, value_axis=2)
         mid = _central(body)

@@ -1,8 +1,8 @@
 {
   "experiment": "comparators",
-  "created_utc": "2026-12-09T16:47:17+00:00",
+  "created_utc": "2026-12-09T19:51:01+00:00",
   "command": "python /home/user/Cattle-live-weight-estimation-based-on-3d-cloud-points/src/cattle3d/research/comparators.py --cowdb1 /home/user/datasets/cowdb1",
-  "code_sha": "0cd54b93dad12e350c23fc5f9ac4e768b95d2e9d",
+  "code_sha": "983e603c2cab52d342699ac4e980e56d4c67b780",
   "code_dirty": true,
   "datasets": {
     "cowdb1": {

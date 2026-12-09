@@ -82,7 +82,30 @@ def test_enough_reference_animals_give_an_interval(k):
     raw = np.linspace(500, 650, k)
     c = fit_correction(raw, raw + 40 + rng.normal(0, 15, k), min_half_width_kg=10.0)
     assert c.interval_status == INTERVAL_OK and c.half_width_kg >= 10.0
-    assert c.method == (SLOPE_AND_INTERCEPT if k >= 10 else INTERCEPT)
+
+
+@pytest.mark.parametrize("k", [5, 6, 8, 12])
+def test_a_slope_is_fitted_from_five_animals_when_it_predicts_them_better(k):
+    """The farm's animals gain half as fast as the model says (another breed):
+    an offset alone is wrong at both ends, so the leave-one-out check picks
+    the slope even below 10 animals."""
+    rng = np.random.default_rng(k)
+    raw = np.linspace(450, 700, k)
+    c = fit_correction(raw, 0.5 * raw + 300 + rng.normal(0, 5, k))
+    assert c.method == SLOPE_AND_INTERCEPT and c.slope == pytest.approx(0.5, abs=0.15)
+
+
+@pytest.mark.parametrize("k", [5, 8, 20])
+def test_an_offset_is_kept_when_the_slope_does_not_predict_better(k):
+    raw = np.linspace(450, 700, k)
+    # Residuals that alternate in sign: no trend, so a slope only adds noise.
+    c = fit_correction(raw, raw + 40 + 15 * (-1.0) ** np.arange(k))
+    assert c.method == INTERCEPT and c.slope == 1.0
+
+
+def test_four_animals_never_get_a_slope():
+    raw = np.linspace(450, 700, 4)
+    assert fit_correction(raw, 0.5 * raw + 300).method == INTERCEPT
 
 
 def test_loo_refits_use_the_same_rule_as_the_full_fit():

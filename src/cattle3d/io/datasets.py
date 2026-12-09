@@ -32,6 +32,15 @@ from cattle3d.types import ALL_VIEWS, AnimalRecord, View
 HERD_A = "cowdb2"
 HERD_B = "cowdb1"
 
+# Which way the animals face in each station's chute, in the top camera's
+# frame. Both stations pass animals through in one direction (checked on the
+# RGB frames of the animals the shape guess got wrong); this is a fact about
+# the installation, not about any animal's weight.
+STATION_HEAD_TOWARD: dict[str, tuple[float, float, float]] = {
+    HERD_A: (-1.0, 0.0, 0.0),
+    HERD_B: (1.0, 0.0, 0.0),
+}
+
 # Manual measurements present in both herds, in centimetres. These are the
 # comparator for the "volume beats manual zoometry" hypothesis.
 COMMON_MANUAL = ("withers_height", "hip_height", "chest_width", "heart_girth")

@@ -76,7 +76,7 @@ def cmd_extract(args: argparse.Namespace) -> None:
     for herd in _load_herds(args, join=args.join):
         for skipped in herd.skipped:
             print(f"skip {herd.herd}/{skipped.animal_id}: {skipped.reason}")
-        table = extract_herd(herd.animals, workers=args.workers)
+        table = extract_herd(herd.animals, workers=args.workers, use_station=not args.head_from_shape)
         print(f"{herd.herd}: {len(table)} animals, {int((table['error'] != '').sum())} failed")
         tables.append(table)
     out = Path(args.out)
@@ -330,6 +330,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--join", choices=["audited", "published"], default="audited")
     p.add_argument("--out", default=str(DEFAULT_FEATURES))
     p.add_argument("--workers", type=int, default=4)
+    p.add_argument("--head-from-shape", action="store_true",
+                   help="ignore the stations' head direction and guess each head end from shape (old behaviour)")
     p.set_defaults(func=cmd_extract)
 
     p = sub.add_parser("audit-join", help="re-derive the CowDatabase file-to-row join")

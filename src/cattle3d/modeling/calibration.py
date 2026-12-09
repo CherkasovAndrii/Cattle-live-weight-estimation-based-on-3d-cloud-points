@@ -18,14 +18,22 @@ from scipy import stats
 
 from cattle3d.evaluation.experiments import conformal_quantile, min_conformal_size
 
-# Below MIN no correction is fitted; from SLOPE on, slope and intercept are
-# fitted (with fewer, a slope is noise and only the intercept moves).
+# Below MIN no correction is fitted. From SLOPE on, a slope may be fitted too,
+# when it predicts the reference animals better than an offset alone, each
+# animal left out in turn (each refit of a slope then still has 4 animals).
+# reports/experiments/calibration_rule: over two herds and both transfer
+# directions this rule was never more than 2.3 kg MAE behind the best rule at
+# 5-8 animals; the earlier rule (offset only below 10) was up to 29 kg behind
+# when the slope was far from 1. Exploratory: one pair of herds.
 MIN_CALIBRATION_ANIMALS = 3
-SLOPE_CALIBRATION_ANIMALS = 10
-# A slope needs reference animals of different size: if their model outputs
-# span less than this, only the intercept is fitted. Engineering default (about
-# one within-herd SD of the Angus herd), not a validated threshold.
-MIN_SLOPE_SPREAD_KG = 30.0
+SLOPE_CALIBRATION_ANIMALS = 5
+# A safety net under that choice: reference animals whose model outputs span
+# less than this get no slope, however well it fits them (a near-constant
+# output can fit any slope). Engineering default. It is kept small on purpose:
+# a model moved to a herd of another build can compress its outputs (Angus
+# model on Hereford: SD 16 kg against 72 kg of weight, slope about 4), and a
+# 30 kg floor withheld the slope in 31 % of 5-animal reference sets there.
+MIN_SLOPE_SPREAD_KG = 10.0
 # H3b: with 20 reference animals 90-96 % of random reference sets met the margin.
 RECOMMENDED_CALIBRATION_ANIMALS = 20
 
@@ -112,19 +120,35 @@ class HerdCorrection:
         return cls(float(slope), float(intercept_kg), 0, None, method=method, interval_method=LEGACY_UNKNOWN)
 
 
-def correction_method(raw: np.ndarray) -> str:
-    """The correction rule for this many reference animals of this spread."""
-    raw = np.asarray(raw, float)
-    if raw.size >= SLOPE_CALIBRATION_ANIMALS and np.ptp(raw) >= MIN_SLOPE_SPREAD_KG:
-        return SLOPE_AND_INTERCEPT
-    return INTERCEPT
-
-
 def _fit(raw: np.ndarray, weight: np.ndarray, method: str) -> tuple[float, float]:
     if method == SLOPE_AND_INTERCEPT and np.ptp(raw) > 0:
         slope, intercept = np.polyfit(raw, weight, 1)
         return float(slope), float(intercept)
     return 1.0, float(np.mean(weight - raw))
+
+
+def _loo_residuals(raw: np.ndarray, weight: np.ndarray, method: str) -> np.ndarray:
+    """Scale weight minus the corrected prediction of each animal, with the
+    correction refitted without that animal."""
+    out = np.empty(raw.size)
+    for i in range(raw.size):
+        keep = np.arange(raw.size) != i
+        s, b = _fit(raw[keep], weight[keep], method)
+        out[i] = weight[i] - (s * raw[i] + b)
+    return out
+
+
+def correction_method(raw: np.ndarray, weight: np.ndarray) -> str:
+    """Offset only, or slope and offset: the one with the smaller
+    leave-one-out error on the reference animals. Offset only below
+    ``SLOPE_CALIBRATION_ANIMALS`` animals or when their predictions span less
+    than ``MIN_SLOPE_SPREAD_KG``."""
+    raw, weight = np.asarray(raw, float), np.asarray(weight, float)
+    if raw.size < SLOPE_CALIBRATION_ANIMALS or np.ptp(raw) < MIN_SLOPE_SPREAD_KG:
+        return INTERCEPT
+    slope_err = np.abs(_loo_residuals(raw, weight, SLOPE_AND_INTERCEPT)).mean()
+    offset_err = np.abs(_loo_residuals(raw, weight, INTERCEPT)).mean()
+    return SLOPE_AND_INTERCEPT if slope_err < offset_err else INTERCEPT
 
 
 def fit_correction(
@@ -134,8 +158,10 @@ def fit_correction(
     """Fit a herd correction from model outputs and scale weights of the same animals.
 
     The rule (intercept only, or slope and intercept) is chosen once from all
-    reference animals, and every leave-one-out refit uses the same rule, so the
-    LOO residuals describe the correction that is actually applied. The
+    reference animals (``correction_method``), and every leave-one-out refit
+    uses the same rule, so the LOO residuals describe the correction that is
+    actually applied. The rule was picked by the same residuals, so the
+    interval can be slightly optimistic. The
     interval is split-conformal on those residuals (in-sample residuals would
     be too optimistic with 20 animals) and never narrower than
     ``min_half_width_kg``, the model's own interval. With fewer reference
@@ -151,13 +177,9 @@ def fit_correction(
             f"at least {MIN_CALIBRATION_ANIMALS} reference weighings are needed to calibrate a herd, "
             f"got {raw.size}"
         )
-    method = correction_method(raw)
+    method = correction_method(raw, weight)
     slope, intercept = _fit(raw, weight, method)
-    loo = np.empty(raw.size)
-    for i in range(raw.size):
-        keep = np.arange(raw.size) != i
-        s, b = _fit(raw[keep], weight[keep], method)
-        loo[i] = weight[i] - (s * raw[i] + b)
+    loo = _loo_residuals(raw, weight, method)
     q = conformal_quantile(np.abs(loo), alpha)
     half_width = float(max(min_half_width_kg, q)) if np.isfinite(q) else None
     return HerdCorrection(

@@ -240,8 +240,9 @@ def results_markdown(result: StudyResult) -> str:
             "What the system shows, scored on animals that set neither the model nor its width. Within a herd: "
             "external 5-fold CV (3 seeds), each training fold fits its own WeightModel and conformal width. "
             "After transfer: the WeightModel of the source herd, calibrated on k random target animals by "
-            "`fit_correction` as the API does (intercept only below 10 animals, slope and intercept from 10; "
-            "LOO residuals of the same rule; never narrower than the model interval; no interval below 9 "
+            "`fit_correction` as the API does (intercept only below 5 animals; from 5, slope and intercept when "
+            "they predict the reference animals better leave-one-out and span 10 kg; LOO residuals of the same "
+            "rule; never narrower than the model interval; no interval below 9 "
             "animals), scored on the other target animals, 500 draws. Ranges are 2.5–97.5 percentiles over "
             "folds or draws; the full interval width is twice the half-width.",
             "",

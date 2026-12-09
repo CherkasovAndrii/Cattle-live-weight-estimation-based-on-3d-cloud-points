@@ -91,8 +91,9 @@ class Plane:
 class SegmentedView:
     """The animal's points from one view, expressed in a body frame.
 
-    Body frame: axis 0 runs along the body (head/tail sign is arbitrary),
-    axis 1 is lateral, axis 2 is height above the floor. Metric scale is kept;
+    Body frame: axis 0 runs along the body, pointing to the camera's +x side
+    or, in a top view with a station direction, to that direction; axis 1 is
+    lateral, axis 2 is height above the floor. Metric scale is kept;
     nothing here is normalised, because size is the signal for mass.
     """
 
@@ -103,6 +104,7 @@ class SegmentedView:
     n_components: int
     floor_inlier_ratio: float
     border_fraction: float  # share of animal pixels touching the frame edge (cut-off body)
+    head_end: int = 0  # +1 / -1: the station puts the head at the +/- end of axis 0; 0: unknown
 
 
 @dataclass(frozen=True)
