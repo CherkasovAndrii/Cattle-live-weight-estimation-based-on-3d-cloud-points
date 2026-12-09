@@ -107,11 +107,18 @@ class SegmentedView:
 
 @dataclass(frozen=True)
 class Prediction:
-    """What the model returns for one animal."""
+    """What the model returns for one animal.
+
+    ``lower_kg``/``upper_kg`` are None when no interval with the stated
+    coverage can be given (``interval_status`` says why: too few reference
+    weighings, or a legacy calibration without its width).
+    """
 
     weight_kg: float
-    lower_kg: float
-    upper_kg: float
+    lower_kg: float | None
+    upper_kg: float | None
     in_operating_range: bool
     size_score: float
     reason: str | None = None
+    interval_status: str = "ok"
+    interval_method: str | None = None

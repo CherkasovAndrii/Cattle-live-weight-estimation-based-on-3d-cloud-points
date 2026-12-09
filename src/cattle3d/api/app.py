@@ -33,7 +33,7 @@ from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from cattle3d import __version__
-from cattle3d.api.service import InvalidRequestError, NotFoundError, WeightService
+from cattle3d.api.service import InvalidRequestError, NotFoundError, WeightService, herd_correction
 from cattle3d.api.store import Calibration, DuplicateError, Herd, Scan, Store
 from cattle3d.demo import Demo
 from cattle3d.geometry.rig import Rig
@@ -64,7 +64,15 @@ class CalibrationOut(BaseModel):
     slope: float
     intercept_kg: float
     n_reference: int
-    interval_half_width_kg: float
+    interval_half_width_kg: float | None = Field(
+        description="null when there are too few reference animals for an interval at this level (see interval_status)"
+    )
+    interval_level: float = Field(description="nominal coverage of the interval, e.g. 0.9")
+    interval_status: Literal["ok", "insufficient_reference", "legacy_recalibrate"]
+    interval_method: str
+    method: Literal["intercept", "intercept+slope"]
+    raw_range_kg: list[float] | None = Field(description="model outputs of the reference animals (min, max)")
+    model_id: str | None = Field(description="the model this calibration was fitted for; null for old calibrations")
 
 
 class DriftOut(BaseModel):
@@ -99,6 +107,10 @@ class ScanOut(BaseModel):
     weight_kg: float | None
     lower_kg: float | None
     upper_kg: float | None
+    interval_status: Literal["ok", "unavailable", "none"] = Field(
+        description="ok: lower/upper are a 90 % interval; unavailable: a weight without an interval (too few "
+        "reference weighings, see reasons); none: no weight (refused)"
+    )
     raw_weight_kg: float | None = Field(description="model output before the herd correction")
     calibration_id: int | None
     model_version: str
@@ -124,14 +136,23 @@ def _herd(herd: Herd) -> HerdOut:
     return HerdOut(**asdict(herd))
 
 
+def _interval_status(scan: Scan) -> str:
+    if scan.weight_kg is None:
+        return "none"
+    return "unavailable" if scan.lower_kg is None or scan.upper_kg is None else "ok"
+
+
 def _scan(scan: Scan) -> ScanOut:
-    return ScanOut(**asdict(scan))
+    return ScanOut(**asdict(scan), interval_status=_interval_status(scan))
 
 
 def _calibration(c: Calibration) -> CalibrationOut:
+    correction = herd_correction(c)
     return CalibrationOut(
         id=c.id, created_utc=c.created_utc, slope=c.slope, intercept_kg=c.intercept_kg,
-        n_reference=c.n_reference, interval_half_width_kg=c.half_width_kg,
+        n_reference=c.n_reference, interval_half_width_kg=c.half_width_kg, interval_level=1 - c.alpha,
+        interval_status=correction.interval_status, interval_method=c.interval_method, method=c.method,
+        raw_range_kg=None if correction.raw_range_kg is None else list(correction.raw_range_kg), model_id=c.model_id,
     )
 
 
@@ -273,7 +294,7 @@ def create_app(
         else:
             result = await run_in_threadpool(service.scan, herd_id, animal_tag, clouds, scale_weight_kg, station)
             shown = None
-        return ScanResultOut(**asdict(result), preview=shown)
+        return ScanResultOut(**asdict(result), interval_status=_interval_status(result), preview=shown)
 
     @app.get("/v1/herds/{herd_id}/scans", tags=["scans"], dependencies=v1)
     def herd_scans(herd_id: int, limit: int = 50) -> list[ScanOut]:

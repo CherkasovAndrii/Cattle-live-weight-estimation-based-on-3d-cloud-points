@@ -22,13 +22,19 @@ CREATE TABLE IF NOT EXISTS herds (
     created_utc TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS calibrations (
-    id            INTEGER PRIMARY KEY,
-    herd_id       INTEGER NOT NULL REFERENCES herds(id),
-    created_utc   TEXT NOT NULL,
-    slope         REAL NOT NULL,
-    intercept_kg  REAL NOT NULL,
-    n_reference   INTEGER NOT NULL,
-    half_width_kg REAL NOT NULL
+    id              INTEGER PRIMARY KEY,
+    herd_id         INTEGER NOT NULL REFERENCES herds(id),
+    created_utc     TEXT NOT NULL,
+    slope           REAL NOT NULL,
+    intercept_kg    REAL NOT NULL,
+    n_reference     INTEGER NOT NULL,
+    half_width_kg   REAL,                       -- NULL: too few reference animals for the level
+    alpha           REAL NOT NULL DEFAULT 0.1,
+    method          TEXT NOT NULL DEFAULT 'intercept',
+    interval_method TEXT NOT NULL DEFAULT 'loo-split-conformal',
+    raw_min_kg      REAL,                       -- model outputs of the reference animals
+    raw_max_kg      REAL,
+    model_id        TEXT                        -- NULL: made before calibrations named their model
 );
 CREATE TABLE IF NOT EXISTS scans (
     id              INTEGER PRIMARY KEY,
@@ -48,6 +54,39 @@ CREATE TABLE IF NOT EXISTS scans (
     weighed_utc     TEXT
 );
 CREATE INDEX IF NOT EXISTS scans_by_animal ON scans (herd_id, animal_tag, id);
+"""
+SCHEMA_VERSION = 2
+
+# Version 1 kept only slope, intercept, n and a NOT NULL width per calibration.
+# Its widths for fewer than 9 animals were the largest LOO residual, not a
+# 90 % interval, so they are dropped; the others are kept and labelled.
+_MIGRATE_TO_2 = """
+BEGIN;
+CREATE TABLE calibrations_v2 (
+    id              INTEGER PRIMARY KEY,
+    herd_id         INTEGER NOT NULL REFERENCES herds(id),
+    created_utc     TEXT NOT NULL,
+    slope           REAL NOT NULL,
+    intercept_kg    REAL NOT NULL,
+    n_reference     INTEGER NOT NULL,
+    half_width_kg   REAL,
+    alpha           REAL NOT NULL DEFAULT 0.1,
+    method          TEXT NOT NULL DEFAULT 'intercept',
+    interval_method TEXT NOT NULL DEFAULT 'loo-split-conformal',
+    raw_min_kg      REAL,
+    raw_max_kg      REAL,
+    model_id        TEXT
+);
+INSERT INTO calibrations_v2 (id, herd_id, created_utc, slope, intercept_kg, n_reference, half_width_kg,
+                             method, interval_method)
+SELECT id, herd_id, created_utc, slope, intercept_kg, n_reference,
+       CASE WHEN n_reference >= 9 THEN half_width_kg END,
+       CASE WHEN slope = 1.0 THEN 'intercept' ELSE 'intercept+slope' END,
+       'legacy-loo'
+FROM calibrations;
+DROP TABLE calibrations;
+ALTER TABLE calibrations_v2 RENAME TO calibrations;
+COMMIT;
 """
 
 
@@ -70,7 +109,19 @@ class Calibration:
     slope: float
     intercept_kg: float
     n_reference: int
-    half_width_kg: float
+    half_width_kg: float | None
+    alpha: float = 0.1
+    method: str = "intercept"
+    interval_method: str = "loo-split-conformal"
+    raw_min_kg: float | None = None
+    raw_max_kg: float | None = None
+    model_id: str | None = None
+
+
+_CALIBRATION_COLUMNS = (
+    "id, herd_id, created_utc, slope, intercept_kg, n_reference, half_width_kg, alpha, method, "
+    "interval_method, raw_min_kg, raw_max_kg, model_id"
+)
 
 
 @dataclass(frozen=True)
@@ -124,9 +175,22 @@ class Store:
     def __init__(self, path: Path) -> None:
         self.path = Path(path)
         self.path.parent.mkdir(parents=True, exist_ok=True)
+        self._migrate()
         with self._connect() as db:
             db.execute("PRAGMA journal_mode=WAL")
             db.executescript(SCHEMA)
+            db.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
+
+    def _migrate(self) -> None:
+        """Bring a database written by an older version up to SCHEMA_VERSION."""
+        db = sqlite3.connect(self.path, timeout=30)  # foreign keys off while tables are rebuilt
+        try:
+            version = db.execute("PRAGMA user_version").fetchone()[0]
+            old = db.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'calibrations'").fetchone()
+            if old and version < 2:
+                db.executescript(_MIGRATE_TO_2)
+        finally:
+            db.close()
 
     @contextmanager
     def _connect(self) -> Iterator[sqlite3.Connection]:
@@ -167,21 +231,26 @@ class Store:
 
     # ---- calibrations ------------------------------------------------------------
     def add_calibration(
-        self, herd_id: int, slope: float, intercept_kg: float, n_reference: int, half_width_kg: float
+        self, herd_id: int, slope: float, intercept_kg: float, n_reference: int, half_width_kg: float | None,
+        alpha: float = 0.1, method: str = "intercept", interval_method: str = "loo-split-conformal",
+        raw_min_kg: float | None = None, raw_max_kg: float | None = None, model_id: str | None = None,
     ) -> Calibration:
         created = now_utc()
+        values = (slope, intercept_kg, n_reference, half_width_kg, alpha, method, interval_method,
+                  raw_min_kg, raw_max_kg, model_id)
         with self._connect() as db:
             cur = db.execute(
-                "INSERT INTO calibrations (herd_id, created_utc, slope, intercept_kg, n_reference, half_width_kg)"
-                " VALUES (?, ?, ?, ?, ?, ?)",
-                (herd_id, created, slope, intercept_kg, n_reference, half_width_kg),
+                f"INSERT INTO calibrations ({_CALIBRATION_COLUMNS.removeprefix('id, ')})"
+                " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (herd_id, created, *values),
             )
-        return Calibration(int(cur.lastrowid), herd_id, created, slope, intercept_kg, n_reference, half_width_kg)
+        return Calibration(int(cur.lastrowid), herd_id, created, *values)
 
     def current_calibration(self, herd_id: int) -> Calibration | None:
         with self._connect() as db:
             row = db.execute(
-                "SELECT * FROM calibrations WHERE herd_id = ? ORDER BY id DESC LIMIT 1", (herd_id,)
+                f"SELECT {_CALIBRATION_COLUMNS} FROM calibrations WHERE herd_id = ? ORDER BY id DESC LIMIT 1",
+                (herd_id,),
             ).fetchone()
         return Calibration(**dict(row)) if row else None
 
@@ -228,6 +297,17 @@ class Store:
             " AND raw_weight_kg IS NOT NULL GROUP BY animal_tag) ORDER BY id",
             (herd_id,),
         )
+
+    def scan_features(self, scan_ids: list[int]) -> dict[int, dict[str, float]]:
+        """The stored feature rows of these scans (scans without features are left out)."""
+        if not scan_ids:
+            return {}
+        marks = ", ".join("?" * len(scan_ids))
+        with self._connect() as db:
+            rows = db.execute(
+                f"SELECT id, features FROM scans WHERE id IN ({marks}) AND features IS NOT NULL", tuple(scan_ids)
+            ).fetchall()
+        return {int(r["id"]): json.loads(r["features"]) for r in rows}
 
     def spot_weighings(self, calibration_id: int) -> list[Scan]:
         """Weighed scans predicted under a calibration, in weighing order."""

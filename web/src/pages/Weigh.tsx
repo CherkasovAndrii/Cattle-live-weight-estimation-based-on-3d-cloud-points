@@ -184,7 +184,9 @@ export function Weigh() {
               </div>
               <p className="muted">
                 {result.weight_kg == null ? "Масу не видано: проскануйте тварину ще раз."
-                  : `90 % інтервал: ${fmt(result.lower_kg)}–${fmt(result.upper_kg)} кг (±${fmt((result.upper_kg! - result.lower_kg!) / 2)} кг)`}
+                  : result.lower_kg == null || result.upper_kg == null
+                    ? "Інтервал недоступний: для 90 % інтервалу стадо треба відкалібрувати щонайменше за 9 контрольними тваринами."
+                    : `90 % інтервал: ${fmt(result.lower_kg)}–${fmt(result.upper_kg)} кг (±${fmt((result.upper_kg - result.lower_kg) / 2)} кг)`}
               </p>
               {diff != null && (
                 <p className="scale-cmp">На вагах <b>{fmt(result.scale_weight_kg)} кг</b>, різниця {diff >= 0 ? "+" : "−"}{fmt(Math.abs(diff))} кг ({fmt(Math.abs((100 * diff) / result.scale_weight_kg!), 1)} %)</p>

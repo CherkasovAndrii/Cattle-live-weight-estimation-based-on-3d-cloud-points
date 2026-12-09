@@ -1,7 +1,7 @@
 // Ukrainian wording for the operator: numbers, statuses, and the server's
 // English reasons and errors turned into what to do next.
 import { ApiError } from "../api/client";
-import type { ScanStatus, View } from "../api/types";
+import type { Calibration, ScanStatus, View } from "../api/types";
 
 export const VIEW_UK: Record<View, string> = { left: "Ліва камера", right: "Права камера", top: "Верхня камера" };
 export const STATUS_UK: Record<ScanStatus, string> = { trusted: "Довірено", flagged: "Позначено", refused: "Відмова" };
@@ -17,10 +17,21 @@ export const when = (iso: string) =>
   new Date(iso).toLocaleString("uk-UA", { dateStyle: "short", timeStyle: "short" });
 export const day = (iso: string) => new Date(iso).toLocaleDateString("uk-UA", { day: "2-digit", month: "2-digit" });
 
+/** The interval a herd calibration gives, or why there is none. */
+export function intervalText(c: Calibration): string {
+  if (c.interval_half_width_kg != null) return `інтервал ±${fmt(c.interval_half_width_kg, 1)} кг`;
+  return c.interval_status === "legacy_recalibrate"
+    ? "інтервал не збережено старою версією: відкалібруйте ще раз"
+    : `інтервалу немає: для 90 % інтервалу потрібно щонайменше 9 контрольних тварин (зараз ${c.n_reference})`;
+}
+
 type Rule = [RegExp, string | ((...m: string[]) => string)];
 const lower = (v: string) => VIEW_UK[v as View].toLowerCase();
 const REASONS: Rule[] = [
   [/^herd not calibrated.*/, "стадо не відкалібровано: зважте 20 тварин на вагах і відкалібруйте"],
+  [/^no (\d+) % interval: (\d+) reference weighings, at least (\d+) are needed$/, (_m, lvl, n, need) => `немає ${lvl} % інтервалу: контрольних зважувань ${n}, потрібно щонайменше ${need}`],
+  [/^the herd calibration was fitted for another model.*/, "калібрування стада зроблено для іншої версії моделі: відкалібруйте стадо ще раз"],
+  [/^calibration saved by an older version without its interval.*/, "калібрування збережене старою версією без інтервалу: відкалібруйте стадо ще раз"],
   [/^the three views do not seem to show the same animal.*/, "три хмари, схоже, від різних тварин: вони не сходяться за калібруванням станції; проскануйте тварину ще раз"],
   [/^depth noise in (left|right|top) view ([\d.]+) % of range.*$/, (_m, v, x) => `${VIEW_UK[v as View]}: шум глибини ${x.replace(".", ",")} % відстані, більше за допустимі 0,75 %; перевірте камеру`],
   [/^many scattered missing pixels in (left|right|top) view.*$/, (_m, v) => `${VIEW_UK[v as View]}: багато розсіяних пікселів без глибини; протріть скло камери`],

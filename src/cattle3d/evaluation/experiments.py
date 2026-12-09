@@ -10,10 +10,40 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 import numpy as np
+import pandas as pd
 from joblib import Parallel, delayed
 from sklearn.model_selection import KFold
 
 from cattle3d.modeling.models import ModelFactory
+
+
+ANIMAL_KEY = ("herd", "animal_id")
+
+
+def require_one_row_per_animal(table: pd.DataFrame) -> None:
+    """K-fold over rows keeps an animal on one side of every split only if each
+    animal has exactly one row; fail loudly otherwise (frames, views or
+    augmentations of one animal must be merged or grouped first)."""
+    missing = [c for c in ANIMAL_KEY if c not in table.columns]
+    if missing:
+        raise ValueError(f"the table needs {list(ANIMAL_KEY)} to check the split unit; missing {missing}")
+    key = table[list(ANIMAL_KEY)].astype(str)
+    dup = key[key.duplicated(keep=False)]
+    if len(dup):
+        shown = sorted({"/".join(r) for r in dup.itertuples(index=False)})[:10]
+        raise ValueError(f"{len(dup)} rows share an animal (the split unit is herd/animal_id): {shown}")
+
+
+def fold_assignments(
+    animal_ids: list[str], n_splits: int = 5, seeds: tuple[int, ...] = (0, 1, 2, 3, 4)
+) -> pd.DataFrame:
+    """Which outer test fold each animal is in, per seed: the same splits
+    ``oof_predictions`` uses (KFold over rows, one row per animal)."""
+    rows = []
+    for seed in seeds:
+        for fold, (_, test) in enumerate(KFold(n_splits, shuffle=True, random_state=seed).split(animal_ids)):
+            rows += [{"animal_id": animal_ids[i], "repeat": seed, "fold": fold} for i in test]
+    return pd.DataFrame(rows)
 
 
 def oof_predictions(
@@ -114,11 +144,27 @@ def recalibration_curve(
     return points
 
 
+def min_conformal_size(alpha: float = 0.1) -> int:
+    """Fewest calibration residuals for which a split-conformal interval at
+    level 1 − alpha is finite: n ≥ (1 − alpha) / alpha, i.e. 9 at 90 %."""
+    return int(np.ceil((1 - alpha) / alpha - 1e-9))
+
+
 def conformal_quantile(abs_residuals: np.ndarray, alpha: float = 0.1) -> float:
-    """Split-conformal half-width: the ceil((n+1)(1-alpha))-th smallest residual."""
+    """Split-conformal half-width: the ceil((n+1)(1-alpha))-th smallest residual.
+
+    With fewer than ``min_conformal_size(alpha)`` residuals that rank exceeds
+    n and the only interval with the coverage guarantee is unbounded, so the
+    result is ``inf`` (callers report "not enough data"), never the largest
+    residual passed off as a 90 % interval.
+    """
     r = np.sort(np.asarray(abs_residuals, float))
-    rank = int(np.ceil((r.size + 1) * (1 - alpha)))
-    return float(r[min(rank, r.size) - 1])
+    if r.size == 0 or not np.isfinite(r).all():
+        raise ValueError("conformal residuals must be a non-empty array of finite values")
+    rank = int(np.ceil((r.size + 1) * (1 - alpha) - 1e-9))
+    if rank > r.size:
+        return float("inf")
+    return float(r[rank - 1])
 
 
 def conformal_coverage(

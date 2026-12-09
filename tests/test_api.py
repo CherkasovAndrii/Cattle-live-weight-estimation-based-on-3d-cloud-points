@@ -257,3 +257,17 @@ def test_web_console_is_served_at_the_root_without_hiding_the_api(model, tmp_pat
     assert c.get("/figures/uk/09_within_herd_oof.png").content == b"\x89PNG"
     assert c.get("/health").json()["status"] == "ok"
     assert c.get("/v1/herds").status_code == 401  # the site does not open the API
+
+
+def test_too_few_reference_weighings_give_weights_without_an_interval(client, plys, table):
+    herd = _herd(client)
+    truth = table["weight_kg"].to_numpy()
+    for i in range(5):
+        _scan(client, herd, plys, f"R{i}", truth[i] + 30)
+    cal = client.post(f"/v1/herds/{herd}/calibration", headers=AUTH).json()
+    assert cal["interval_status"] == "insufficient_reference" and cal["interval_half_width_kg"] is None
+    assert cal["method"] == "intercept" and cal["model_id"]
+    scan = _scan(client, herd, plys, "N1")
+    assert scan["weight_kg"] is not None and scan["lower_kg"] is None and scan["upper_kg"] is None
+    assert scan["interval_status"] == "unavailable" and scan["status"] == "flagged"
+    assert any("at least 9" in r for r in scan["reasons"])

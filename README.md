@@ -185,7 +185,15 @@ cattle3d calibrate --herd my-farm --reference reference.csv
 cattle3d predict --herd my-farm --left L.ply --right R.ply --top T.ply
 ```
 
-With fewer than 10 animals only the intercept is corrected.
+With fewer than 10 animals only the intercept is corrected, and with fewer
+than 9 there is no 90 % interval (the weight is corrected, the bounds are
+empty and the prediction says why). The model file keeps the whole
+correction: slope, intercept, number of animals, interval width and level,
+rule, range of the reference predictions and the id of the model it belongs
+to. Models saved by older versions load with their (slope, intercept) pairs
+marked as legacy: the weight is still corrected, the lost width is reported
+as "recalibrate". An optional `animal_id` column in the CSV guards against
+weighing the same animal twice.
 
 ### REST API and web console
 
