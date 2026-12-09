@@ -1,0 +1,44 @@
+{
+  "experiment": "comparators",
+  "created_utc": "2026-12-09T16:47:17+00:00",
+  "command": "python /home/user/Cattle-live-weight-estimation-based-on-3d-cloud-points/src/cattle3d/research/comparators.py --cowdb1 /home/user/datasets/cowdb1",
+  "code_sha": "0cd54b93dad12e350c23fc5f9ac4e768b95d2e9d",
+  "code_dirty": true,
+  "datasets": {
+    "cowdb1": {
+      "path": "/home/user/datasets/cowdb1",
+      "sha": "72d3e96ec5753205e46f9d72a390dd1535ba109b"
+    }
+  },
+  "python": "3.13.18",
+  "packages": {
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1",
+    "lightgbm": "4.7.0",
+    "cattle3d": "0.1.0"
+  },
+  "params": {
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "draws": 500,
+    "null_splits": 500,
+    "impossible_values": {
+      "oblique_body_length": 300.0
+    },
+    "ks": [
+      0,
+      5,
+      10,
+      20,
+      30
+    ]
+  },
+  "exploratory": true
+}
