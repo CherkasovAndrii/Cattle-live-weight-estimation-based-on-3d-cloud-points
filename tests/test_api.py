@@ -244,6 +244,10 @@ def test_web_console_is_served_at_the_root_without_hiding_the_api(model, tmp_pat
     assert page.status_code == 200 and 'lang="uk"' in page.text and '<div id="root">' in page.text
     for script in re.findall(r'src="(/assets/[^"]+\.js)"', page.text):  # the built React bundle
         assert c.get(script).status_code == 200
+        assert "immutable" in c.get(script).headers["cache-control"]  # its name changes with every build
+    # The page that names the bundle is checked on every load, so a deploy shows up on the next visit.
+    for page_path in ("/", "/animals/UA-0427", "/img/cow70_points.bin"):
+        assert c.get(page_path).headers["cache-control"] == "no-cache"
     # Browser-router pages get the app; API paths, missing assets and figures stay 404.
     for page_path in ("/herd", "/animals/UA-0427", "/weigh"):
         assert c.get(page_path).text == page.text
