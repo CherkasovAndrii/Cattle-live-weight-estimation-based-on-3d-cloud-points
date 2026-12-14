@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
+import zlib
 from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass
@@ -48,7 +49,15 @@ CREATE TABLE IF NOT EXISTS scans (
     weighed_utc     TEXT
 );
 CREATE INDEX IF NOT EXISTS scans_by_animal ON scans (herd_id, animal_tag, id);
+CREATE TABLE IF NOT EXISTS scan_previews (
+    scan_id INTEGER PRIMARY KEY REFERENCES scans(id),
+    preview BLOB NOT NULL                       -- zlib-compressed JSON object
+);
 """
+# What the cameras saw is kept for an animal's latest scans only. One preview
+# (24 000 points and three depth thumbnails) takes about 170 KB, so a herd of
+# 300 animals needs about 1 GB however long it is scanned.
+PREVIEWS_PER_ANIMAL = 20
 
 
 def now_utc() -> str:
@@ -121,8 +130,12 @@ def _scan(row: sqlite3.Row) -> Scan:
 
 
 class Store:
-    def __init__(self, path: Path) -> None:
+    """``previews_per_animal``: how many of an animal's latest scans keep their
+    preview; older previews are dropped when a new one is stored."""
+
+    def __init__(self, path: Path, previews_per_animal: int = PREVIEWS_PER_ANIMAL) -> None:
         self.path = Path(path)
+        self.previews_per_animal = previews_per_animal
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with self._connect() as db:
             db.execute("PRAGMA journal_mode=WAL")
@@ -186,7 +199,9 @@ class Store:
         return Calibration(**dict(row)) if row else None
 
     # ---- scans -------------------------------------------------------------------
-    def add_scan(self, scan: NewScan) -> Scan:
+    def add_scan(self, scan: NewScan, preview: dict[str, object] | None = None) -> Scan:
+        """Store a scan, with what the cameras saw when it is known (one
+        transaction, so a scan never refers to half a preview)."""
         with self._connect() as db:
             cur = db.execute(
                 "INSERT INTO scans (herd_id, animal_tag, created_utc, status, reasons, raw_weight_kg, weight_kg,"
@@ -198,6 +213,14 @@ class Store:
                     None if scan.features is None else json.dumps(scan.features), scan.model_version,
                 ),
             )
+            if preview is not None:
+                db.execute("INSERT INTO scan_previews (scan_id, preview) VALUES (?, ?)",
+                           (cur.lastrowid, zlib.compress(json.dumps(preview).encode(), 6)))
+                db.execute(
+                    "DELETE FROM scan_previews WHERE scan_id IN (SELECT id FROM scans WHERE herd_id = ?"
+                    " AND animal_tag = ? ORDER BY id DESC LIMIT -1 OFFSET ?)",
+                    (scan.herd_id, scan.animal_tag, self.previews_per_animal),
+                )
         found = self.scan(int(cur.lastrowid))
         assert found is not None
         return found
@@ -205,6 +228,12 @@ class Store:
     def scan(self, scan_id: int) -> Scan | None:
         found = self._scans("id = ?", (scan_id,))
         return found[0] if found else None
+
+    def preview(self, scan_id: int) -> dict[str, object] | None:
+        """What the cameras saw at this scan, None when it was not kept."""
+        with self._connect() as db:
+            row = db.execute("SELECT preview FROM scan_previews WHERE scan_id = ?", (scan_id,)).fetchone()
+        return None if row is None else json.loads(zlib.decompress(row["preview"]))
 
     def set_scale_weight(self, scan_id: int, weight_kg: float) -> Scan | None:
         with self._connect() as db:

@@ -112,7 +112,8 @@ class ScanResultOut(ScanOut):
         description="only when requested with preview=true: depth thumbnails with the animal mask per view, "
         "the body points (base64 int16 mm, x along the body, y lateral, z height; all three views when the "
         "station calibration is known, else the top view) with the view of each point, and the trunk "
-        "cross-sections integrated into the volume; null for a refused scan",
+        "cross-sections integrated into the volume; null when no animal was found in a view. Kept with "
+        "the scan: GET /v1/scans/{id}/preview returns it later",
     )
 
 
@@ -283,6 +284,14 @@ def create_app(
     @app.get("/v1/scans/{scan_id}", tags=["scans"], dependencies=v1)
     def get_scan(scan_id: int) -> ScanOut:
         return _scan(service.get_scan(scan_id))
+
+    @app.get("/v1/scans/{scan_id}/preview", tags=["scans"], dependencies=v1)
+    def scan_preview(scan_id: int) -> dict[str, Any]:
+        """What the cameras saw at this scan, kept when it was made: the same ``preview`` as the scan
+        returned, without processing times. 404 when none was kept: no animal was found in a view, the
+        scan was imported without clouds or made before previews were kept, or the animal has had 20
+        newer scans since."""
+        return service.stored_preview(scan_id)
 
     @app.put("/v1/scans/{scan_id}/weighing", tags=["scans"], dependencies=v1)
     def record_weighing(scan_id: int, body: WeighingIn) -> ScanOut:

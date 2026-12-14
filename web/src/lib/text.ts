@@ -1,7 +1,7 @@
 // Ukrainian wording for the operator: numbers, statuses, and the server's
 // English reasons and errors turned into what to do next.
 import { ApiError } from "../api/client";
-import type { ScanStatus, View } from "../api/types";
+import type { Scan, ScanStatus, View } from "../api/types";
 
 export const VIEW_UK: Record<View, string> = { left: "Ліва камера", right: "Права камера", top: "Верхня камера" };
 export const STATUS_UK: Record<ScanStatus, string> = { trusted: "Довірено", flagged: "Позначено", refused: "Відмова" };
@@ -39,6 +39,16 @@ export function reasonUk(reason: string): string {
     if (m) return typeof uk === "string" ? reason.replace(re, uk) : uk(...m);
   }
   return reason;
+}
+
+/** Why an earlier weighing has no 3-D model. The server keeps the points of
+ * an animal's latest 20 scans (PREVIEWS_PER_ANIMAL in src/cattle3d/api/store.py). */
+export function noModelUk(scan: Scan): string {
+  if (scan.status === "refused" && !scan.reasons.some((r) => r.includes("contradict"))) {
+    return "Моделі немає: сервер не зміг виділити тварину на кадрах цього зважування (причину наведено в результаті), тож будувати її не було з чого.";
+  }
+  return "Точки цього зважування не збережено. Так буває, якщо його імпортовано без хмар точок (як контрольних тварин демо-ферми), "
+    + "зроблено до того, як сервер почав зберігати точки, або якщо тварину відтоді зважили ще 20 разів: сервер зберігає точки лише останніх 20 зважувань.";
 }
 
 /** Dataset clouds share one name and size in every view folder, so a file chosen twice is easy to miss. */

@@ -1,12 +1,14 @@
-// Animals of the farm built from its scans, and one animal's weight history.
-import { useMemo, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+// Animals of the farm built from its scans, and one animal's weight history
+// with any earlier weighing opened as it was seen: frames and 3-D model.
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import { api } from "../api/client";
 import type { Scan } from "../api/types";
 import { WeightHistory } from "../components/charts";
+import { CameraFrames, ScanModel, ScanSummary } from "../components/ScanResult";
 import { Card, ErrorBox, Loading, Pill, Stat } from "../components/ui";
 import { useApp, useLoad } from "../lib/state";
-import { fmt, reasonUk, when } from "../lib/text";
+import { fmt, noModelUk, reasonUk, when } from "../lib/text";
 
 export interface AnimalRow {
   tag: string;
@@ -73,12 +75,38 @@ export function Animals() {
   );
 }
 
+/** One earlier weighing: the result, the frames and the 3-D model of the points uploaded then. */
+function ScanDetail({ scan, onClose }: { scan: Scan; onClose: () => void }) {
+  const { data: preview, error, loading } = useLoad(() => api.scanPreview(scan.id), [scan.id]);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => { ref.current?.scrollIntoView({ behavior: "smooth", block: "start" }); }, [scan.id]);
+  const close = <button type="button" className="btn tiny ghost" onClick={onClose}>Закрити</button>;
+  return (
+    <div className="split scan-detail" ref={ref}>
+      <div className="col">
+        <ScanSummary scan={scan} preview={preview} title={`Зважування ${when(scan.created_utc)}`} aside={close} />
+        {preview && <CameraFrames preview={preview} />}
+      </div>
+      <div className="col">
+        {preview ? <ScanModel preview={preview} /> : (
+          <Card title="Тривимірна модель">
+            {loading ? <Loading /> : error ? <ErrorBox text={error} /> : <p className="muted">{noModelUk(scan)}</p>}
+          </Card>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export function Animal() {
   const { tag = "" } = useParams();
   const { herdId } = useApp();
+  const [params, setParams] = useSearchParams();
   const { data, error, loading } = useLoad(() => (herdId == null ? Promise.resolve([]) : api.animal(herdId, tag)), [herdId, tag]);
   if (loading && !data) return <Loading />;
   const scans = data ?? [];
+  const open = scans.find((s) => String(s.id) === params.get("scan"));
+  const show = (id: number | null) => setParams(id == null ? {} : { scan: String(id) }, { replace: true });
   const row = animalsFrom(scans)[0];
   const weighed = scans.filter((s) => s.weight_kg != null && s.scale_weight_kg != null);
   const mae = weighed.length ? weighed.reduce((a, s) => a + Math.abs(s.weight_kg! - s.scale_weight_kg!), 0) / weighed.length : null;
@@ -101,11 +129,15 @@ export function Animal() {
           <Card title="Усі зважування">
             <div className="table-wrap">
               <table className="table">
-                <thead><tr><th>Час</th><th className="num">Маса, кг</th><th className="num">Інтервал</th><th className="num">Ваги, кг</th><th>Статус</th><th>Примітки</th></tr></thead>
+                <thead><tr><th>Час</th><th>3D-модель</th><th className="num">Маса, кг</th><th className="num">Інтервал</th><th className="num">Ваги, кг</th><th>Статус</th><th>Примітки</th></tr></thead>
                 <tbody>
                   {scans.map((s) => (
-                    <tr key={s.id}>
+                    <tr key={s.id} className={s.id === open?.id ? "sel" : undefined}>
                       <td>{when(s.created_utc)}</td>
+                      <td>
+                        <button type="button" className="btn tiny" aria-pressed={s.id === open?.id} aria-label={`3D-модель зважування ${when(s.created_utc)}`}
+                          onClick={() => show(s.id === open?.id ? null : s.id)}>3D</button>
+                      </td>
                       <td className="num">{fmt(s.weight_kg)}</td>
                       <td className="num">{s.lower_kg == null ? "—" : `${fmt(s.lower_kg)}–${fmt(s.upper_kg)}`}</td>
                       <td className="num">{fmt(s.scale_weight_kg)}</td>
@@ -117,6 +149,7 @@ export function Animal() {
               </table>
             </div>
           </Card>
+          {open && <ScanDetail key={open.id} scan={open} onClose={() => show(null)} />}
         </>
       )}
     </div>

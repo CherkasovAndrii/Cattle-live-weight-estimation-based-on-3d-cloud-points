@@ -5,10 +5,10 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../api/client";
 import { VIEWS, type DemoSample, type ScanResult, type View } from "../api/types";
-import { CloudViewer, cloudFromPreview } from "../components/CloudViewer";
-import { Card, ErrorBox, KeyValues, Pill } from "../components/ui";
+import { CameraFrames, ScanModel, ScanSummary } from "../components/ScanResult";
+import { Card, ErrorBox } from "../components/ui";
 import { useApp } from "../lib/state";
-import { errorUk, fmt, mb, parseKg, reasonUk, sameFileUk, sidesSwapped, VIEW_UK } from "../lib/text";
+import { errorUk, mb, parseKg, sameFileUk, sidesSwapped, VIEW_UK } from "../lib/text";
 
 type Picked = Partial<Record<View, { blob: Blob; label: string }>>;
 
@@ -150,10 +150,6 @@ export function Weigh() {
     } finally { setBusy(false); }
   }
 
-  const cloud = useMemo(() => (result?.preview ? cloudFromPreview(result.preview) : null), [result]);
-  const p = result?.preview;
-  const diff = result && result.weight_kg != null && result.scale_weight_kg != null ? result.weight_kg - result.scale_weight_kg : null;
-
   return (
     <div className="page two">
       <div className="col">
@@ -211,48 +207,10 @@ export function Weigh() {
         )}
         {result && (
           <>
-            <Card title={<>Результат <Pill status={result.status} /></>} aside={<Link className="small" to={`/animals/${encodeURIComponent(result.animal_tag)}`}>{result.animal_tag} · історія</Link>}>
-              <div className="weight">
-                <span className="weight-v">{fmt(result.weight_kg)}</span><span className="weight-u">кг</span>
-              </div>
-              <p className="muted">
-                {result.weight_kg == null ? "Масу не видано: проскануйте тварину ще раз."
-                  : `90 % інтервал: ${fmt(result.lower_kg)}–${fmt(result.upper_kg)} кг (±${fmt((result.upper_kg! - result.lower_kg!) / 2)} кг)`}
-              </p>
-              {diff != null && (
-                <p className="scale-cmp">На вагах <b>{fmt(result.scale_weight_kg)} кг</b>, різниця {diff >= 0 ? "+" : "−"}{fmt(Math.abs(diff))} кг ({fmt(Math.abs((100 * diff) / result.scale_weight_kg!), 1)} %)</p>
-              )}
-              {result.reasons.length > 0 && <ul className="reasons">{result.reasons.map((r) => <li key={r}>{reasonUk(r)}</li>)}</ul>}
-              {p?.measures && (
-                <KeyValues rows={[
-                  ["Об’єм тулуба", `${fmt(p.measures.trunk_volume_m3, 3)} м³`],
-                  ["Довжина тулуба", `${fmt(p.measures.trunk_length_m, 2)} м`],
-                  ["Ширина тулуба", `${fmt(p.measures.trunk_width_m, 2)} м`],
-                  ["Висота", `${fmt(p.measures.height_m, 2)} м`],
-                ]} />
-              )}
-              <p className="small muted">
-                {p?.timing_ms ? `Обробка на сервері ${fmt(p.timing_ms.total_ms)} мс · ` : ""}модель {result.model_version} · сканування #{result.id}
-              </p>
-            </Card>
-            {p && (
-              <Card title="Що побачили камери">
-                <div className="thumbs">
-                  {VIEWS.map((v) => (
-                    <figure key={v}>
-                      <img src={p.views[v].image} alt={`${VIEW_UK[v]}: тварину виділено кольором`} />
-                      <figcaption>{VIEW_UK[v]} · {fmt(p.views[v].animal_points)} точок</figcaption>
-                    </figure>
-                  ))}
-                </div>
-              </Card>
-            )}
-            {cloud && (
-              <Card title="Тривимірна модель">
-                <CloudViewer cloud={cloud} />
-                <p className="small muted">{p!.views_merged ? "Три хмари зведено в одну систему координат за калібруванням станції." : "Для цієї ферми станцію не відкалібровано, тому показано лише верхній ракурс."}</p>
-              </Card>
-            )}
+            <ScanSummary scan={result} preview={result.preview} title="Результат"
+              aside={<Link className="small" to={`/animals/${encodeURIComponent(result.animal_tag)}`}>{result.animal_tag} · історія</Link>} />
+            {result.preview && <CameraFrames preview={result.preview} />}
+            {result.preview && <ScanModel preview={result.preview} />}
           </>
         )}
       </div>
