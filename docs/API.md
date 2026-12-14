@@ -60,7 +60,8 @@ the same range H4 in `reports/results.md` found for transfer.
 
 Refused scans are stored as well, so a station's refusal rate can be watched
 (`scans_by_status` in the herd status). Each scan also keeps its feature row
-for later retraining.
+for later retraining, and what the cameras saw (see `preview` below), so the
+history can show an earlier weighing's 3-D model from the points uploaded then.
 
 ## Endpoints
 
@@ -74,6 +75,7 @@ for later retraining.
 | POST | `/v1/herds/{id}/scans` | weigh one animal from three clouds (`preview=true` adds what the cameras saw) |
 | GET | `/v1/herds/{id}/scans?limit=50` | the herd's recent scans, newest first |
 | GET | `/v1/scans/{id}` | one scan |
+| GET | `/v1/scans/{id}/preview` | what the cameras saw at that scan, as kept when it was made (404 when none was kept) |
 | PUT | `/v1/scans/{id}/weighing` | attach a scale reading |
 | GET | `/v1/herds/{id}/animals/{tag}/scans` | an animal's weight history |
 
@@ -92,12 +94,22 @@ curl -H "X-API-Key: $KEY" -F animal_tag=UA-0042 \
 ```
 
 With the form field `preview=true` the response also carries `preview`
-(null for a refused scan): a depth thumbnail per view with the animal found in
-it, the body points (`points_mm`, base64 int16 millimetres, x along the body,
-y lateral, z height) with the camera of each point (`point_view`, base64
-uint8 indexing `view_order`), the 64 trunk cross-sections that are integrated
-into the volume, the main body measures, and processing times. The farm web
-app draws its 3-D view from this; it adds about 280 KB.
+(null when no animal was found in a view): a depth thumbnail per view with the
+animal found in it, the body points (`points_mm`, base64 int16 millimetres, x
+along the body, y lateral, z height) with the camera of each point
+(`point_view`, base64 uint8 indexing `view_order`), the 64 trunk
+cross-sections that are integrated into the volume, the main body measures,
+and processing times. The farm web app draws its 3-D view from this; it adds
+about 280 KB. A scan refused because its views contradict each other has a
+preview too: it shows why.
+
+The server keeps the preview of every scan whose views were segmented, whether
+or not the request asked for it, and `GET /v1/scans/{id}/preview` returns it
+later without the processing times: the same points, not a rebuilt model. It
+is stored zlib-compressed (about 170 KB) for an animal's latest 20 scans; a
+new scan drops the preview of the 21st newest, so a herd of 300 needs about
+1 GB. Scans imported from features, refused for lack of an animal, or made
+before previews were kept have none (404).
 
 The three views are merged into one animal (`views_merged: true`) when the
 station calibration is known: the form field `rig`, JSON

@@ -126,7 +126,10 @@ What the console shows (Ukrainian, phone and computer):
 - **Ферма**: herd calibration from reference weighings, drift control, every
   scan with scale readings added afterwards, new farms, the phone QR code.
 - **Тварини**: animals of the farm with last weight and daily gain; one
-  animal's weight history with its intervals and scale weights.
+  animal's weight history with its intervals and scale weights. The «3D»
+  button of a weighing opens it as it was seen: the result, the depth frames
+  and the 3-D model of the points uploaded then (kept for an animal's latest
+  20 weighings), to see why a weight was odd, flagged or refused.
 - **Модель**: the model card, when an estimate is not trusted, study figures.
 - **Про систему**: how the station, service, library and console fit together.
 
