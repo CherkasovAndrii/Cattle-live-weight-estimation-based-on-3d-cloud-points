@@ -118,9 +118,11 @@ What the console shows (Ukrainian, phone and computer):
   and a rotatable 3-D view of the whole animal: the three clouds merged with the
   station calibration (camera poses shipped with the datasets), coloured by
   height or by camera, with the 64 trunk slices that make the volume. With a scale weight the error is shown next to it.
-  If the three clouds do not line up as one animal (files from different cows
-  or in the wrong slots), the weight is flagged or refused; see the same-animal
-  check in [`docs/API.md`](docs/API.md).
+  The same file in two slots is caught before upload; the server names a top
+  cloud in a side slot or left and right swapped, and the console then offers
+  to swap them. If the three clouds still do not line up as one animal (files
+  from different cows), the weight is flagged or refused; see the slot and
+  same-animal checks in [`docs/API.md`](docs/API.md).
 - **Ферма**: herd calibration from reference weighings, drift control, every
   scan with scale readings added afterwards, new farms, the phone QR code.
 - **Тварини**: animals of the farm with last weight and daily gain; one
