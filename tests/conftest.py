@@ -87,3 +87,51 @@ def top_scene() -> np.ndarray:
     floor = plane_hit([0, 0, -1], 3.0)
     animal = box_hit([-0.75, -0.25, 3.0 - 1.2], [0.75, 0.25, 3.0])
     return render_depth([floor, animal])
+
+
+def cylinder_hit(centre, axis, radius, half_length):
+    """The near side of a trunk: a cylinder of ``radius`` around ``axis``
+    through ``centre``, cut ``half_length`` either side of the centre."""
+    centre, axis = np.asarray(centre, float), np.asarray(axis, float)
+
+    def hit(rays):
+        d = rays - (rays @ axis)[..., None] * axis
+        e = -centre + (centre @ axis) * axis
+        a, b, c = (d * d).sum(axis=2), 2 * (d @ e), e @ e - radius**2
+        with np.errstate(divide="ignore", invalid="ignore"):
+            t = (-b - np.sqrt(b * b - 4 * a * c)) / (2 * a)
+        along = (rays * np.nan_to_num(t)[..., None]) @ axis - centre @ axis
+        return np.where(np.isfinite(t) & (t > 0) & (np.abs(along) <= half_length), t, np.inf)
+
+    return hit
+
+
+# A scanning station in the top camera's frame (x along the chute, y across it,
+# z down; the floor 3.0 m below the top camera). The side cameras hang 1.2 m
+# above the floor, 2.25 m either side of the chute centre, looking across it.
+# The animal (a trunk 1.6 m long and 0.8 m thick, 0.5-1.3 m above the floor)
+# stands off the centre line, so each side view lines up with the top view
+# only from its own camera.
+STATION_FLOOR_M = 3.0
+SIDE_CAMERAS = {  # rows: the camera's x, y (down) and optical axis in the station frame; its position
+    "left": (np.array([[-1.0, 0, 0], [0, 0, 1], [0, 1, 0]]), np.array([0.0, -2.25, 1.8])),
+    "right": (np.array([[1.0, 0, 0], [0, 0, 1], [0, -1, 0]]), np.array([0.0, 2.25, 1.8])),
+}
+STATION_TRUNK = np.array([0.2, 0.3, STATION_FLOOR_M - 0.9])  # centre of the trunk
+
+
+def station_scenes(trunk: np.ndarray = STATION_TRUNK) -> dict[str, np.ndarray]:
+    """The left, right and top clouds of one animal in the station."""
+    cameras = {"top": (np.eye(3), np.zeros(3)), **SIDE_CAMERAS}
+    scenes = {}
+    for view, (rows, at) in cameras.items():
+        floor_normal = rows @ [0.0, 0.0, -1.0]
+        floor = plane_hit(floor_normal, STATION_FLOOR_M - at[2])
+        body = cylinder_hit(rows @ (trunk - at), rows @ [1.0, 0.0, 0.0], 0.4, 0.8)
+        scenes[view] = render_depth([floor, body])
+    return scenes
+
+
+def station_rig_matrices() -> dict[str, tuple[np.ndarray, np.ndarray]]:
+    """Each side camera into the top camera frame, ``p_top = p @ R.T + t``."""
+    return {view: (rows.T, at) for view, (rows, at) in SIDE_CAMERAS.items()}

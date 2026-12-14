@@ -108,6 +108,29 @@ upper flanks absorbs cameras that moved a few centimetres. Without a
 calibration only the top view is shown. The weight never depends on it: every
 feature is computed inside one view.
 
+### Slot check
+
+The public datasets name the three views of a capture alike (`cloud.ply` in
+CowDatabase2, `22.ply` in CowDatabase) and every frame has the same size, so a
+cloud chosen one at a time easily lands in the wrong slot. Such an upload is
+answered with 422 and nothing is stored, since the scan itself may be fine:
+
+| detail | when |
+|---|---|
+| "the left and right clouds are the same file: ..." (any two slots) | two slots hold identical clouds |
+| "the cloud in the top slot was taken by a side camera; the top camera's cloud is in the right slot" | the floor lies below the camera instead of across its view (the plane across the optical axis holds less than twice the points of the plane below; at least 4.4 times in every top cloud of both public herds, at most 0.9 times in every side cloud) |
+| "the left and right clouds are in each other's slots: ..." | with a station calibration, the views fail the same-animal check below but pass it with left and right swapped |
+
+Every other order of one capture's clouds moves the top cloud out of its slot.
+Left and right swapped without a station calibration are not detectable and do
+no harm: the weight uses only the mean and maximum of the side features. On the
+196 captures of the public herds with the station calibration, the slot check
+names 196 of 196 duplicated files and top/side mix-ups and 181 of 196 left/right
+swaps (in 7 the swapped views still line up, with the same weight; in 7 the
+right order fails the same-animal check too; one capture cannot be segmented).
+It never fires on a correct upload of these captures, whose results are
+unchanged; it adds about 70 ms per scan.
+
 ### Same-animal check
 
 With a station calibration the service also checks that the three clouds show
@@ -157,8 +180,9 @@ chosen on the same 195 animals, from one camera model in one barn.
 `GET /v1/demo/qr.svg` (the phone address as a QR code).
 
 Errors: 401 wrong key, 404 unknown herd or scan, 409 duplicate herd name,
-413 file over 16 MB, 422 invalid request (not a dense 512×424 PLY, a scale
-weight outside 20–2000 kg, too few weighings to calibrate).
+413 file over 16 MB, 422 invalid request (not a dense 512×424 PLY, clouds in
+the wrong slots, a scale weight outside 20–2000 kg, too few weighings to
+calibrate).
 
 ## Code
 

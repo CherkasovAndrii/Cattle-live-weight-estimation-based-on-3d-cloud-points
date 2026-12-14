@@ -123,6 +123,7 @@ input:focus-visible, select:focus-visible, button:focus-visible, a:focus-visible
 .slot { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: .55rem; text-align: left; padding: .7rem .8rem;
   border: 1px dashed rgba(190, 200, 255, .3); border-radius: 12px; background: var(--sunk); color: var(--ink); font: inherit; cursor: pointer; }
 .slot.ready { border-style: solid; border-color: rgba(92, 240, 166, .5); }
+.slot.twin { border-style: solid; border-color: var(--bad); }
 .slot.over { border-color: var(--accent); background: rgba(94, 231, 255, .08); }
 .slot-t { font-weight: 600; font-size: .9rem; }
 .slot-s { grid-column: 2; font-size: .75rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
