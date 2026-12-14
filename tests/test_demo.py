@@ -299,8 +299,12 @@ def test_contradictory_views_are_refused(model, tmp_path, plys, monkeypatch):  #
     c, herd = _station_client(model, tmp_path, _merged(0.0, 0.6, 0.0), monkeypatch)
     r = c.post(f"/v1/herds/{herd}/scans", data={"animal_tag": "UA-1", "preview": "true"}, files=_files(plys), headers=AUTH)
     body = r.json()
-    assert body["status"] == "refused" and body["weight_kg"] is None and body["preview"] is None
+    assert body["status"] == "refused" and body["weight_kg"] is None
     assert body["reasons"] == [f"rescan: {CONTRADICTORY_VIEWS}"]
+    # The views are shown (and kept) all the same: they are why the scan was refused.
+    assert body["preview"]["view_agreement"]["same_animal"] is False
+    kept = c.get(f"/v1/scans/{body['id']}/preview", headers=AUTH).json()
+    assert kept["view_agreement"] == body["preview"]["view_agreement"]
 
 
 def test_rig_field_must_be_an_object(real_client, plys):  # noqa: F811

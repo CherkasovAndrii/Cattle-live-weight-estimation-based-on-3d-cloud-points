@@ -10,6 +10,7 @@ from __future__ import annotations
 import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from functools import cached_property
 from itertools import combinations
 from typing import TypeVar
 
@@ -99,6 +100,27 @@ class _Analysis:
             reasons.append(MIXED_VIEWS)
         return reasons
 
+    @property
+    def refusal(self) -> str | None:
+        """Why no weight may be given although every view was segmented."""
+        return CONTRADICTORY_VIEWS if self.merged is not None and self.merged.contradictory else None
+
+    @cached_property
+    def preview(self) -> dict[str, object] | None:
+        """What the cameras saw (see ``cattle3d.preview``) with the body
+        measures and recording quality; None when the views were not segmented
+        here. Kept with the scan, so the history shows what the operator saw."""
+        if self.traces is None:
+            return None
+        preview = scan_preview(self.traces, self.merged)
+        preview["measures"] = {k: round(float(self.features[f]), 3) for k, f in PREVIEW_MEASURES.items()}
+        preview["recording_quality"] = {  # see cattle3d.geometry.quality
+            q.view.value: {"floor_noise_rel": None if q.floor_noise_rel is None else round(q.floor_noise_rel, 5),
+                           "edge_density": round(q.edge_density, 3)}
+            for q in self.quality
+        }
+        return preview
+
 
 def _check_slots(clouds: dict[View, OrganizedCloud]) -> None:
     """Catch the slot mix-ups that need no segmentation. Dataset clouds share
@@ -134,8 +156,6 @@ def _analyse(clouds: dict[View, OrganizedCloud], station: Rig | None) -> _Analys
         # line up; no genuine scan of the public herds lines up when swapped.
         if not merged.same_animal and merge_views(_swap_sides(clouds), _swap_sides(traces), station).same_animal:
             raise WrongSlotsError(SWAPPED_SIDES)
-        if merged.contradictory:
-            raise ValueError(CONTRADICTORY_VIEWS)
     return _Analysis(features, traces, quality, merged, analyse_ms)
 
 
@@ -211,22 +231,16 @@ class WeightService:
         self, herd_id: int, animal_tag: str, clouds: dict[View, OrganizedCloud], scale_weight_kg: float | None = None,
         rig: Rig | None = None,
     ) -> tuple[Scan, dict[str, object] | None]:
-        """``scan`` plus what the cameras saw (see ``cattle3d.preview``) and how
-        long each stage took. The preview is None when the scan was refused."""
+        """``scan`` plus what the cameras saw (``_Analysis.preview``) and how
+        long each stage took. The preview is None when no animal was found in
+        a view; the views of a scan refused as contradictory are shown."""
         t0 = time.perf_counter()
         stored, analysis = self._scan_clouds(herd_id, animal_tag, clouds, scale_weight_kg, rig, preview=True)
         total_ms = 1000 * (time.perf_counter() - t0)
-        if analysis is None or analysis.traces is None or stored.status == "refused":
+        if analysis is None or analysis.preview is None:
             return stored, None
-        preview = scan_preview(analysis.traces, analysis.merged)
-        preview["measures"] = {k: round(float(analysis.features[f]), 3) for k, f in PREVIEW_MEASURES.items()}
-        preview["recording_quality"] = {  # see cattle3d.geometry.quality
-            q.view.value: {"floor_noise_rel": None if q.floor_noise_rel is None else round(q.floor_noise_rel, 5),
-                           "edge_density": round(q.edge_density, 3)}
-            for q in analysis.quality
-        }
-        preview["timing_ms"] = {"segmentation_and_features_ms": round(analysis.analyse_ms), "total_ms": round(total_ms)}
-        return stored, preview
+        timing = {"segmentation_and_features_ms": round(analysis.analyse_ms), "total_ms": round(total_ms)}
+        return stored, {**analysis.preview, "timing_ms": timing}
 
     def scan_from_features(
         self, herd_id: int, animal_tag: str, features: dict[str, float], scale_weight_kg: float | None = None
@@ -252,8 +266,8 @@ class WeightService:
     def _scan(
         self, herd_id: int, animal_tag: str, analyse: Callable[[], _Analysis], scale_weight_kg: float | None,
     ) -> tuple[Scan, _Analysis | None]:
-        """Validate the request, analyse, predict and store; the analysis is
-        None when the scan was refused."""
+        """Validate the request, analyse, predict and store the decision with
+        what the cameras saw; the analysis is None when no animal was found."""
         self.herd(herd_id)
         animal_tag = animal_tag.strip()
         if not animal_tag:
@@ -269,8 +283,11 @@ class WeightService:
         except WrongSlotsError:
             raise  # an upload mistake, not a scan to count as refused
         except (SegmentationError, ValueError) as exc:
-            analysis = None
-            new = NewScan(herd_id, animal_tag, "refused", [f"rescan: {exc}"], None, None, None, None,
+            analysis, refusal = None, str(exc)
+        else:
+            refusal = analysis.refusal
+        if analysis is None or refusal is not None:
+            new = NewScan(herd_id, animal_tag, "refused", [f"rescan: {refusal}"], None, None, None, None,
                           calibration_id, None, version)
         else:
             row = pd.DataFrame([analysis.features])
@@ -283,7 +300,7 @@ class WeightService:
             new = NewScan(herd_id, animal_tag, "flagged" if reasons else "trusted", reasons, raw,
                           prediction.weight_kg, prediction.lower_kg, prediction.upper_kg,
                           calibration_id, analysis.features, version)
-        stored = self.store.add_scan(new)
+        stored = self.store.add_scan(new, None if analysis is None else analysis.preview)
         if scale_weight_kg is not None:
             stored = self.record_weighing(stored.id, scale_weight_kg)
         return stored, analysis
@@ -293,6 +310,14 @@ class WeightService:
         if scan is None:
             raise NotFoundError(f"scan {scan_id} not found")
         return scan
+
+    def stored_preview(self, scan_id: int) -> dict[str, object]:
+        """What the cameras saw at an earlier scan, as kept when it was made."""
+        self.get_scan(scan_id)
+        preview = self.store.preview(scan_id)
+        if preview is None:
+            raise NotFoundError(f"scan {scan_id} has no stored preview")
+        return preview
 
     def record_weighing(self, scan_id: int, weight_kg: float) -> Scan:
         """Attach a scale reading to a scan: a reference for calibration, and

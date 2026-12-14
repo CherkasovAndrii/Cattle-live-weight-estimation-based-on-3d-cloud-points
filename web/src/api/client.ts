@@ -2,7 +2,7 @@
 // operator for the key once and retries. Errors surface as ApiError with the
 // server's own message, which lib/text.ts turns into Ukrainian.
 import { store, stored } from "../lib/storage";
-import type { Calibration, DemoInfo, Herd, HerdStatus, ModelCard, Scan, ScanResult, View } from "./types";
+import type { Calibration, DemoInfo, Herd, HerdStatus, ModelCard, Preview, Scan, ScanResult, View } from "./types";
 
 const KEY_STORE = "cattle3d-key";
 
@@ -50,6 +50,14 @@ export class Api {
     return (await this.request(path, init)).json() as Promise<T>;
   }
 
+  /** null instead of an error when the server has no such resource (404). */
+  private async optional<T>(path: string): Promise<T | null> {
+    try { return await this.json<T>(path); } catch (e) {
+      if (e instanceof ApiError && e.status === 404) return null;
+      throw e;
+    }
+  }
+
   private send<T>(method: string, path: string, body?: unknown): Promise<T> {
     return this.json<T>(path, {
       method,
@@ -73,16 +81,13 @@ export class Api {
   animal(herdId: number, tag: string): Promise<Scan[]> {
     return this.json(`/v1/herds/${herdId}/animals/${encodeURIComponent(tag)}/scans`);
   }
+  /** What the cameras saw at an earlier scan, as the server kept it; null when it kept none. */
+  scanPreview(scanId: number): Promise<Preview | null> { return this.optional(`/v1/scans/${scanId}/preview`); }
   recordWeighing(scanId: number, weightKg: number): Promise<Scan> {
     return this.send("PUT", `/v1/scans/${scanId}/weighing`, { weight_kg: weightKg });
   }
 
-  async demo(): Promise<DemoInfo | null> {
-    try { return await this.json<DemoInfo>("/v1/demo"); } catch (e) {
-      if (e instanceof ApiError && e.status === 404) return null;
-      throw e;
-    }
-  }
+  demo(): Promise<DemoInfo | null> { return this.optional("/v1/demo"); }
   async demoCloud(sampleId: string, view: View): Promise<Blob> {
     return (await this.request(`/v1/demo/samples/${encodeURIComponent(sampleId)}/${view}.ply`)).blob();
   }
