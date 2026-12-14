@@ -17,7 +17,9 @@ export function ScanSummary({ scan, preview, title, aside }: { scan: Scan; previ
       </div>
       <p className="muted">
         {scan.weight_kg == null ? "Масу не видано: проскануйте тварину ще раз."
-          : `90 % інтервал: ${fmt(scan.lower_kg)}–${fmt(scan.upper_kg)} кг (±${fmt((scan.upper_kg! - scan.lower_kg!) / 2)} кг)`}
+          : scan.lower_kg == null || scan.upper_kg == null
+            ? "Інтервал недоступний: для 90 % інтервалу стадо треба відкалібрувати щонайменше за 9 контрольними тваринами."
+            : `90 % інтервал: ${fmt(scan.lower_kg)}–${fmt(scan.upper_kg)} кг (±${fmt((scan.upper_kg - scan.lower_kg) / 2)} кг)`}
       </p>
       {diff != null && (
         <p className="scale-cmp">На вагах <b>{fmt(scan.scale_weight_kg)} кг</b>, різниця {diff >= 0 ? "+" : "−"}{fmt(Math.abs(diff))} кг ({fmt(Math.abs((100 * diff) / scan.scale_weight_kg!), 1)} %)</p>

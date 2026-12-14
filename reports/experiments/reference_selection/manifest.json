@@ -1,0 +1,40 @@
+{
+  "experiment": "reference_selection",
+  "created_utc": "2026-12-09T19:50:41+00:00",
+  "command": "python /home/user/Cattle-live-weight-estimation-based-on-3d-cloud-points/src/cattle3d/research/reference_selection.py",
+  "code_sha": "983e603c2cab52d342699ac4e980e56d4c67b780",
+  "code_dirty": true,
+  "datasets": {},
+  "python": "3.13.18",
+  "packages": {
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1",
+    "lightgbm": "4.7.0",
+    "cattle3d": "0.1.0"
+  },
+  "params": {
+    "reps": 300,
+    "ks": [
+      3,
+      5,
+      7,
+      10,
+      15,
+      20,
+      30
+    ],
+    "pool_share": 0.6,
+    "margin_mape": 1.0,
+    "features": "data/features.csv",
+    "strategies": [
+      "random",
+      "prediction quantiles",
+      "volume quantiles",
+      "prediction extremes (D-optimal for a line)",
+      "farthest point"
+    ]
+  },
+  "exploratory": true
+}

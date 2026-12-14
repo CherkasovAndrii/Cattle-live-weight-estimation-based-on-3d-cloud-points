@@ -1,0 +1,169 @@
+setting,score,coverage,mae_kg
+within Angus,members,1.0,20.50039136578829
+within Angus,members,0.95,20.691054497717698
+within Angus,members,0.9,20.584245760416234
+within Angus,members,0.8,19.843934666260598
+within Angus,members,0.7,19.69926942406443
+within Angus,members,0.6,20.70344745607475
+within Angus,members,0.5,20.25191750199982
+within Angus,novelty,1.0,20.500391365788293
+within Angus,novelty,0.95,20.105957136162864
+within Angus,novelty,0.9,19.647365688273865
+within Angus,novelty,0.8,18.266371807128607
+within Angus,novelty,0.7,17.796353556091066
+within Angus,novelty,0.6,16.592946425247256
+within Angus,novelty,0.5,17.19499081248104
+within Angus,volume,1.0,20.500391365788293
+within Angus,volume,0.95,19.545712772348956
+within Angus,volume,0.9,19.395447269278524
+within Angus,volume,0.8,19.32442655993023
+within Angus,volume,0.7,20.081916035996866
+within Angus,volume,0.6,19.937166332111182
+within Angus,volume,0.5,18.458827940879672
+within Angus,border,1.0,20.500391365788293
+within Angus,border,0.95,19.89397148713329
+within Angus,border,0.9,19.932257599473633
+within Angus,border,0.8,20.631459856867398
+within Angus,border,0.7,20.356699892776398
+within Angus,border,0.6,20.58495398252599
+within Angus,border,0.5,20.718149703555454
+within Angus,lr,1.0,20.50039136578829
+within Angus,lr,0.95,20.316924140166805
+within Angus,lr,0.9,20.19493258022288
+within Angus,lr,0.8,21.701008763619004
+within Angus,lr,0.7,20.62268870324859
+within Angus,lr,0.6,21.0940966266267
+within Angus,lr,0.5,20.42469970252633
+within Angus,oracle,1.0,20.50039136578829
+within Angus,oracle,0.95,18.145999151897225
+within Angus,oracle,0.9,16.906362801466894
+within Angus,oracle,0.8,14.227123360543
+within Angus,oracle,0.7,12.345157073297258
+within Angus,oracle,0.6,10.06763371955147
+within Angus,oracle,0.5,8.214802509981114
+within Hereford,members,1.0,15.956522440798976
+within Hereford,members,0.95,15.187254037745811
+within Hereford,members,0.9,15.400994497225478
+within Hereford,members,0.8,15.743808214979557
+within Hereford,members,0.7,16.446352504220513
+within Hereford,members,0.6,16.24232473083863
+within Hereford,members,0.5,17.371915843972296
+within Hereford,novelty,1.0,15.95652244079897
+within Hereford,novelty,0.95,15.331839789608297
+within Hereford,novelty,0.9,15.244325978294976
+within Hereford,novelty,0.8,13.977954982766533
+within Hereford,novelty,0.7,13.780322638097488
+within Hereford,novelty,0.6,14.042620871634313
+within Hereford,novelty,0.5,13.869270842183498
+within Hereford,volume,1.0,15.95652244079898
+within Hereford,volume,0.95,16.164183183563082
+within Hereford,volume,0.9,16.118114592035873
+within Hereford,volume,0.8,17.20433334518675
+within Hereford,volume,0.7,15.348734349197771
+within Hereford,volume,0.6,15.135396155136851
+within Hereford,volume,0.5,15.366393524434427
+within Hereford,border,1.0,15.956522440798976
+within Hereford,border,0.95,15.628014804448853
+within Hereford,border,0.9,15.926995326668658
+within Hereford,border,0.8,16.057951510074126
+within Hereford,border,0.7,15.71288387168634
+within Hereford,border,0.6,16.507435364525847
+within Hereford,border,0.5,16.698491073862513
+within Hereford,lr,1.0,15.956522440798972
+within Hereford,lr,0.95,15.861543266032767
+within Hereford,lr,0.9,16.187809376276686
+within Hereford,lr,0.8,16.811474825305307
+within Hereford,lr,0.7,15.992014341424532
+within Hereford,lr,0.6,15.97239672113324
+within Hereford,lr,0.5,16.317111394504355
+within Hereford,oracle,1.0,15.956522440798977
+within Hereford,oracle,0.95,13.60156072288141
+within Hereford,oracle,0.9,12.411344370550959
+within Hereford,oracle,0.8,10.807291603395113
+within Hereford,oracle,0.7,9.223214848038236
+within Hereford,oracle,0.6,7.679204501233084
+within Hereford,oracle,0.5,5.968331051626966
+"Angus → Hereford, k = 20",members,1.0,17.72557812226984
+"Angus → Hereford, k = 20",members,0.95,17.76054031129664
+"Angus → Hereford, k = 20",members,0.9,17.843294987903604
+"Angus → Hereford, k = 20",members,0.8,17.807886076882607
+"Angus → Hereford, k = 20",members,0.7,17.783412937688578
+"Angus → Hereford, k = 20",members,0.6,18.851459620575497
+"Angus → Hereford, k = 20",members,0.5,19.022601110594533
+"Angus → Hereford, k = 20",novelty,1.0,17.72557812226984
+"Angus → Hereford, k = 20",novelty,0.95,18.045736261352133
+"Angus → Hereford, k = 20",novelty,0.9,17.59263621517575
+"Angus → Hereford, k = 20",novelty,0.8,16.768727434790645
+"Angus → Hereford, k = 20",novelty,0.7,16.239906263336742
+"Angus → Hereford, k = 20",novelty,0.6,16.23875553777079
+"Angus → Hereford, k = 20",novelty,0.5,16.921047313053442
+"Angus → Hereford, k = 20",volume,1.0,17.72557812226984
+"Angus → Hereford, k = 20",volume,0.95,18.01620978562394
+"Angus → Hereford, k = 20",volume,0.9,17.75488632906227
+"Angus → Hereford, k = 20",volume,0.8,18.013984356466604
+"Angus → Hereford, k = 20",volume,0.7,17.964759966451922
+"Angus → Hereford, k = 20",volume,0.6,17.780272159513935
+"Angus → Hereford, k = 20",volume,0.5,18.40003484793838
+"Angus → Hereford, k = 20",border,1.0,17.72557812226984
+"Angus → Hereford, k = 20",border,0.95,17.522165328992045
+"Angus → Hereford, k = 20",border,0.9,17.676247850241175
+"Angus → Hereford, k = 20",border,0.8,18.196788769547958
+"Angus → Hereford, k = 20",border,0.7,18.19265767617786
+"Angus → Hereford, k = 20",border,0.6,18.364141599860975
+"Angus → Hereford, k = 20",border,0.5,19.050297215168598
+"Angus → Hereford, k = 20",lr,1.0,17.72557812226984
+"Angus → Hereford, k = 20",lr,0.95,17.88373037266434
+"Angus → Hereford, k = 20",lr,0.9,18.067588963979777
+"Angus → Hereford, k = 20",lr,0.8,18.77996370722061
+"Angus → Hereford, k = 20",lr,0.7,18.530048791336487
+"Angus → Hereford, k = 20",lr,0.6,19.287609668189045
+"Angus → Hereford, k = 20",lr,0.5,20.385614927193853
+"Angus → Hereford, k = 20",oracle,1.0,17.72557812226984
+"Angus → Hereford, k = 20",oracle,0.95,15.020178659560907
+"Angus → Hereford, k = 20",oracle,0.9,13.689785322503248
+"Angus → Hereford, k = 20",oracle,0.8,11.666279223227793
+"Angus → Hereford, k = 20",oracle,0.7,10.030536011451353
+"Angus → Hereford, k = 20",oracle,0.6,8.527011487568386
+"Angus → Hereford, k = 20",oracle,0.5,6.89743467026405
+"Hereford → Angus, k = 20",members,1.0,25.533050584607796
+"Hereford → Angus, k = 20",members,0.95,24.769951159702373
+"Hereford → Angus, k = 20",members,0.9,24.640291566931854
+"Hereford → Angus, k = 20",members,0.8,24.642244604912268
+"Hereford → Angus, k = 20",members,0.7,24.498707214955026
+"Hereford → Angus, k = 20",members,0.6,24.685650901364504
+"Hereford → Angus, k = 20",members,0.5,25.18881408265868
+"Hereford → Angus, k = 20",novelty,1.0,25.533050584607796
+"Hereford → Angus, k = 20",novelty,0.95,25.355388279967336
+"Hereford → Angus, k = 20",novelty,0.9,24.61360471803408
+"Hereford → Angus, k = 20",novelty,0.8,24.513199365840645
+"Hereford → Angus, k = 20",novelty,0.7,24.19788615276895
+"Hereford → Angus, k = 20",novelty,0.6,24.275588527056314
+"Hereford → Angus, k = 20",novelty,0.5,25.18162883863554
+"Hereford → Angus, k = 20",volume,1.0,25.533050584607796
+"Hereford → Angus, k = 20",volume,0.95,24.689241718125242
+"Hereford → Angus, k = 20",volume,0.9,24.89379523461744
+"Hereford → Angus, k = 20",volume,0.8,24.58778156766811
+"Hereford → Angus, k = 20",volume,0.7,24.066421891928968
+"Hereford → Angus, k = 20",volume,0.6,24.711431647623243
+"Hereford → Angus, k = 20",volume,0.5,25.594568697734072
+"Hereford → Angus, k = 20",border,1.0,25.5330505846078
+"Hereford → Angus, k = 20",border,0.95,24.616629661069158
+"Hereford → Angus, k = 20",border,0.9,24.455635412017216
+"Hereford → Angus, k = 20",border,0.8,24.747915124133456
+"Hereford → Angus, k = 20",border,0.7,24.16873391591286
+"Hereford → Angus, k = 20",border,0.6,24.317414223892467
+"Hereford → Angus, k = 20",border,0.5,24.47319168233068
+"Hereford → Angus, k = 20",lr,1.0,25.533050584607796
+"Hereford → Angus, k = 20",lr,0.95,25.20182695410327
+"Hereford → Angus, k = 20",lr,0.9,25.33896604857013
+"Hereford → Angus, k = 20",lr,0.8,26.546998386134003
+"Hereford → Angus, k = 20",lr,0.7,26.23062786008162
+"Hereford → Angus, k = 20",lr,0.6,27.08051610129135
+"Hereford → Angus, k = 20",lr,0.5,26.69081245321636
+"Hereford → Angus, k = 20",oracle,1.0,25.5330505846078
+"Hereford → Angus, k = 20",oracle,0.95,22.590099907699855
+"Hereford → Angus, k = 20",oracle,0.9,21.271450191525464
+"Hereford → Angus, k = 20",oracle,0.8,18.248452432212833
+"Hereford → Angus, k = 20",oracle,0.7,15.81313072840317
+"Hereford → Angus, k = 20",oracle,0.6,13.179560958131615
+"Hereford → Angus, k = 20",oracle,0.5,11.022282320506216

@@ -13,9 +13,9 @@ Protocol: one row per animal; 5-fold cross-validation repeated with 5 seeds; Lig
 | predict-mean | 26.2 [22.1, 30.5] | 0.14 | 4.22 | 33.4 | 58 | 133 | -0.03 |
 | manual measurements (robust linear) | 22.6 [19.4, 26.0] | 0.28 | 3.64 | 28.0 | 46 | 100 | 0.28 |
 | physics: a·volume + b | 24.3 [21.0, 27.9] | 0.17 | 3.93 | 29.9 | 52 | 95 | 0.18 |
-| 3-D robust linear | 20.6 [17.3, 24.1] | 0.52 | 3.32 | 26.4 | 49 | 80 | 0.36 |
-| 3-D LightGBM (nested tuning) | 21.0 [17.7, 24.6] | 0.71 | 3.39 | 27.2 | 51 | 90 | 0.31 |
-| 3-D ensemble (deployable) | 20.7 [17.6, 24.2] | 0.30 | 3.34 | 26.3 | 46 | 87 | 0.36 |
+| 3-D robust linear | 20.5 [17.3, 24.1] | 0.47 | 3.32 | 26.4 | 49 | 80 | 0.36 |
+| 3-D LightGBM (nested tuning) | 20.6 [17.4, 24.2] | 0.91 | 3.32 | 26.9 | 52 | 90 | 0.33 |
+| 3-D ensemble (deployable) | 20.5 [17.4, 23.9] | 0.33 | 3.31 | 26.1 | 46 | 87 | 0.37 |
 
 ### CowDatabase (Hereford): n = 101, weight 243–605 kg, SD 72.2 kg
 
@@ -24,9 +24,28 @@ Protocol: one row per animal; 5-fold cross-validation repeated with 5 seeds; Lig
 | predict-mean | 58.6 [50.4, 67.0] | 0.10 | 13.99 | 72.6 | 137 | 204 | -0.02 |
 | manual measurements (robust linear) | 22.1 [18.6, 25.8] | 0.12 | 5.12 | 28.9 | 55 | 108 | 0.84 |
 | physics: a·volume + b | 19.1 [16.1, 22.6] | 0.12 | 4.35 | 25.5 | 43 | 115 | 0.87 |
-| 3-D robust linear | 15.1 [12.4, 18.3] | 0.33 | 3.47 | 21.4 | 34 | 124 | 0.91 |
-| 3-D LightGBM (nested tuning) | 19.3 [16.0, 22.9] | 0.87 | 4.52 | 26.2 | 46 | 127 | 0.87 |
-| 3-D ensemble (deployable) | 16.1 [13.3, 19.4] | 0.30 | 3.70 | 22.3 | 39 | 122 | 0.90 |
+| 3-D robust linear | 15.5 [12.7, 18.7] | 0.35 | 3.56 | 21.7 | 36 | 121 | 0.91 |
+| 3-D LightGBM (nested tuning) | 18.5 [15.3, 22.0] | 1.29 | 4.35 | 25.2 | 42 | 118 | 0.88 |
+| 3-D ensemble (deployable) | 16.0 [13.2, 19.2] | 0.41 | 3.68 | 22.1 | 39 | 118 | 0.91 |
+
+### Error profile (same out-of-fold predictions)
+
+Bias is prediction minus scale weight. 'Mean seed MAE' is the average MAE of the five single-seed runs; the tables above score the seed-averaged prediction. The deployed model is one seed.
+
+| herd | model | median |err| | bias kg | ≤ 20 kg | ≤ 5 % | mean seed MAE |
+|---|---|---|---|---|---|---|
+| CowDatabase2 (Black Angus) | predict-mean | 22.2 | +0.0 | 46 % | 63 % | 26.2 |
+| CowDatabase2 (Black Angus) | manual measurements (robust linear) | 21.3 | -1.5 | 47 % | 69 % | 22.7 |
+| CowDatabase2 (Black Angus) | physics: a·volume + b | 20.3 | -1.4 | 50 % | 67 % | 24.3 |
+| CowDatabase2 (Black Angus) | 3-D robust linear | 15.2 | -2.1 | 62 % | 77 % | 20.8 |
+| CowDatabase2 (Black Angus) | 3-D LightGBM (nested tuning) | 17.7 | -2.2 | 57 % | 80 % | 21.1 |
+| CowDatabase2 (Black Angus) | 3-D ensemble (deployable) | 17.8 | -1.9 | 55 % | 80 % | 20.7 |
+| CowDatabase (Hereford) | predict-mean | 46.6 | -0.0 | 21 % | 23 % | 58.6 |
+| CowDatabase (Hereford) | manual measurements (robust linear) | 17.8 | +0.2 | 55 % | 56 % | 22.2 |
+| CowDatabase (Hereford) | physics: a·volume + b | 16.1 | +0.9 | 65 % | 72 % | 19.2 |
+| CowDatabase (Hereford) | 3-D robust linear | 12.0 | +0.7 | 71 % | 76 % | 15.6 |
+| CowDatabase (Hereford) | 3-D LightGBM (nested tuning) | 16.1 | +0.6 | 60 % | 67 % | 19.4 |
+| CowDatabase (Hereford) | 3-D ensemble (deployable) | 13.1 | +0.7 | 69 % | 75 % | 16.2 |
 
 ## H1 (supporting): 3-D volume versus manual measurements
 
@@ -34,12 +53,12 @@ Difference = MAE(second) − MAE(first) in kg. Positive means the first model is
 
 | herd | comparison | ΔMAE kg [95% CI] | Wilcoxon p | Holm p | verdict |
 |---|---|---|---|---|---|
-| CowDatabase2 (Black Angus) | ensemble vs manual | +1.90 [-0.93, +4.68] | 0.1705 | 0.3709 | no claimable difference |
+| CowDatabase2 (Black Angus) | ensemble vs manual | +2.09 [-0.68, +4.85] | 0.1440 | 0.3709 | no claimable difference |
 | CowDatabase2 (Black Angus) | physics vs manual | -1.73 [-4.85, +1.33] | 0.2850 | 0.3709 | no claimable difference |
-| CowDatabase2 (Black Angus) | ensemble vs physics | +3.62 [+1.74, +5.46] | 0.0004 | 0.0022 | first is better |
-| CowDatabase (Hereford) | ensemble vs manual | +6.02 [+2.17, +9.91] | 0.0047 | 0.0190 | first is better |
+| CowDatabase2 (Black Angus) | ensemble vs physics | +3.82 [+1.93, +5.67] | 0.0004 | 0.0023 | first is better |
+| CowDatabase (Hereford) | ensemble vs manual | +6.17 [+2.37, +9.96] | 0.0034 | 0.0138 | first is better |
 | CowDatabase (Hereford) | physics vs manual | +2.98 [-1.14, +7.08] | 0.1236 | 0.3709 | no claimable difference |
-| CowDatabase (Hereford) | ensemble vs physics | +3.04 [+1.26, +4.90] | 0.0021 | 0.0107 | first is better |
+| CowDatabase (Hereford) | ensemble vs physics | +3.18 [+1.37, +5.02] | 0.0007 | 0.0034 | first is better |
 
 ## H3 (primary): transfer between herds
 
@@ -48,11 +67,11 @@ Difference = MAE(second) − MAE(first) in kg. Positive means the first model is
 | train → test | model | MAE kg | bias kg [95% CI] | |bias| / MAE | MAPE % |
 |---|---|---|---|---|---|
 | cowdb2 → cowdb1 | physics: a·volume + b | 126.9 | +126.9 [+116.5, +137.0] | 1.00 | 31.33 |
-| cowdb2 → cowdb1 | 3-D robust linear | 46.7 | +39.1 [+30.7, +47.4] | 0.84 | 12.05 |
-| cowdb2 → cowdb1 | 3-D ensemble (deployable) | 107.4 | +107.1 [+95.9, +118.0] | 1.00 | 26.99 |
+| cowdb2 → cowdb1 | 3-D robust linear | 46.6 | +38.6 [+30.1, +46.9] | 0.83 | 12.01 |
+| cowdb2 → cowdb1 | 3-D ensemble (deployable) | 107.4 | +107.1 [+95.8, +118.0] | 1.00 | 27.01 |
 | cowdb1 → cowdb2 | physics: a·volume + b | 42.9 | -36.6 [-45.4, -28.0] | 0.85 | 6.94 |
-| cowdb1 → cowdb2 | 3-D robust linear | 29.5 | +5.9 [-1.9, +13.3] | 0.20 | 4.83 |
-| cowdb1 → cowdb2 | 3-D ensemble (deployable) | 35.6 | -31.3 [-38.4, -24.7] | 0.88 | 5.71 |
+| cowdb1 → cowdb2 | 3-D robust linear | 29.7 | +7.2 [-0.6, +14.5] | 0.24 | 4.86 |
+| cowdb1 → cowdb2 | 3-D ensemble (deployable) | 37.3 | -33.7 [-40.7, -27.0] | 0.90 | 5.97 |
 
 H3a is supported for a model when the bias CI excludes 0 and |bias|/MAE ≥ 0.5.
 
@@ -62,46 +81,69 @@ Ensemble trained on the source herd, corrected on k random target animals, score
 
 | train → test | correction | k | MAE kg [95% range] | MAPE % [95% range] | within-herd MAPE % | excess MAPE (mean) | mean within margin | draws within margin |
 |---|---|---|---|---|---|---|---|---|
-| cowdb2 → cowdb1 | intercept | 5 | 50.3 [45.3, 65.9] | 11.95 [10.40, 15.74] | 3.70 | +8.25 | no | 0 % |
-| cowdb2 → cowdb1 | intercept | 10 | 48.7 [44.8, 57.9] | 11.59 [10.18, 14.35] | 3.70 | +7.89 | no | 0 % |
-| cowdb2 → cowdb1 | intercept | 20 | 47.5 [43.2, 53.1] | 11.31 [9.84, 13.44] | 3.70 | +7.61 | no | 0 % |
-| cowdb2 → cowdb1 | intercept | 30 | 47.2 [42.3, 52.7] | 11.23 [9.62, 13.26] | 3.70 | +7.53 | no | 0 % |
-| cowdb2 → cowdb1 | intercept+slope | 5 | 22.1 [16.5, 45.7] | 5.17 [3.84, 10.84] | 3.70 | +1.47 | no | 57 % |
-| cowdb2 → cowdb1 | intercept+slope | 10 | 18.8 [16.1, 29.2] | 4.37 [3.72, 6.60] | 3.70 | +0.67 | yes | 81 % |
-| cowdb2 → cowdb1 | intercept+slope | 20 | 17.6 [15.7, 21.3] | 4.08 [3.64, 4.84] | 3.70 | +0.38 | yes | 96 % |
-| cowdb2 → cowdb1 | intercept+slope | 30 | 17.3 [15.2, 19.9] | 4.01 [3.48, 4.57] | 3.70 | +0.31 | yes | 99 % |
-| cowdb1 → cowdb2 | intercept | 5 | 29.4 [26.2, 39.4] | 4.81 [4.29, 6.49] | 3.34 | +1.47 | no | 6 % |
-| cowdb1 → cowdb2 | intercept | 10 | 28.4 [26.0, 34.3] | 4.65 [4.26, 5.59] | 3.34 | +1.31 | no | 8 % |
-| cowdb1 → cowdb2 | intercept | 20 | 27.7 [25.1, 31.1] | 4.53 [4.11, 5.07] | 3.34 | +1.18 | no | 26 % |
-| cowdb1 → cowdb2 | intercept | 30 | 27.4 [24.5, 30.6] | 4.48 [3.99, 5.01] | 3.34 | +1.14 | no | 29 % |
-| cowdb1 → cowdb2 | intercept+slope | 5 | 29.6 [23.2, 51.6] | 4.79 [3.77, 8.33] | 3.34 | +1.44 | no | 51 % |
-| cowdb1 → cowdb2 | intercept+slope | 10 | 26.0 [22.8, 35.2] | 4.21 [3.71, 5.70] | 3.34 | +0.87 | yes | 76 % |
-| cowdb1 → cowdb2 | intercept+slope | 20 | 24.7 [22.4, 28.4] | 4.01 [3.61, 4.57] | 3.34 | +0.67 | yes | 90 % |
-| cowdb1 → cowdb2 | intercept+slope | 30 | 24.5 [21.6, 28.2] | 3.97 [3.50, 4.57] | 3.34 | +0.63 | yes | 92 % |
+| cowdb2 → cowdb1 | intercept | 5 | 50.4 [45.3, 66.1] | 11.97 [10.42, 15.81] | 3.68 | +8.29 | no | 0 % |
+| cowdb2 → cowdb1 | intercept | 10 | 48.8 [44.8, 57.9] | 11.60 [10.18, 14.33] | 3.68 | +7.92 | no | 0 % |
+| cowdb2 → cowdb1 | intercept | 20 | 47.6 [43.3, 53.1] | 11.32 [9.84, 13.46] | 3.68 | +7.64 | no | 0 % |
+| cowdb2 → cowdb1 | intercept | 30 | 47.2 [42.2, 52.8] | 11.24 [9.63, 13.30] | 3.68 | +7.56 | no | 0 % |
+| cowdb2 → cowdb1 | intercept+slope | 5 | 21.9 [16.5, 45.7] | 5.13 [3.81, 10.26] | 3.68 | +1.45 | no | 56 % |
+| cowdb2 → cowdb1 | intercept+slope | 10 | 18.9 [16.1, 29.1] | 4.39 [3.73, 6.55] | 3.68 | +0.71 | yes | 79 % |
+| cowdb2 → cowdb1 | intercept+slope | 20 | 17.7 [15.8, 21.4] | 4.09 [3.63, 4.93] | 3.68 | +0.41 | yes | 94 % |
+| cowdb2 → cowdb1 | intercept+slope | 30 | 17.3 [15.2, 19.9] | 4.01 [3.49, 4.60] | 3.68 | +0.33 | yes | 99 % |
+| cowdb1 → cowdb2 | intercept | 5 | 29.4 [26.2, 39.5] | 4.81 [4.29, 6.49] | 3.31 | +1.50 | no | 3 % |
+| cowdb1 → cowdb2 | intercept | 10 | 28.5 [26.0, 34.1] | 4.66 [4.26, 5.61] | 3.31 | +1.35 | no | 5 % |
+| cowdb1 → cowdb2 | intercept | 20 | 27.7 [25.0, 31.3] | 4.53 [4.11, 5.08] | 3.31 | +1.22 | no | 19 % |
+| cowdb1 → cowdb2 | intercept | 30 | 27.4 [24.4, 30.7] | 4.48 [3.98, 5.00] | 3.31 | +1.18 | no | 25 % |
+| cowdb1 → cowdb2 | intercept+slope | 5 | 29.5 [23.3, 50.4] | 4.77 [3.77, 8.20] | 3.31 | +1.47 | no | 47 % |
+| cowdb1 → cowdb2 | intercept+slope | 10 | 26.1 [22.9, 35.4] | 4.22 [3.71, 5.62] | 3.31 | +0.91 | yes | 74 % |
+| cowdb1 → cowdb2 | intercept+slope | 20 | 24.8 [22.4, 28.4] | 4.01 [3.62, 4.58] | 3.31 | +0.70 | yes | 87 % |
+| cowdb1 → cowdb2 | intercept+slope | 30 | 24.5 [21.7, 28.2] | 3.97 [3.51, 4.57] | 3.31 | +0.66 | yes | 91 % |
 
 ### H3c: physics model versus ensemble after transfer
 
 | train → test | ΔMAE kg (ensemble − physics) [95% CI] | Wilcoxon p | Holm p | verdict |
 |---|---|---|---|---|
-| cowdb2 → cowdb1 | -19.5 [-20.8, -18.1] | 4.17e-18 | 8.341e-18 | ensemble better |
-| cowdb1 → cowdb2 | -7.3 [-10.6, -4.1] | 1.761e-05 | 1.761e-05 | ensemble better |
+| cowdb2 → cowdb1 | -19.5 [-20.8, -18.0] | 4.839e-18 | 9.678e-18 | ensemble better |
+| cowdb1 → cowdb2 | -5.6 [-8.9, -2.4] | 0.00063 | 0.00063 | ensemble better |
 
 ### H3d: both herds pooled (grouped CV, scored per herd)
 
 | scored on | n | MAE kg | MAPE % | bias kg | max |err| | R² |
 |---|---|---|---|---|---|---|
-| CowDatabase2 (Black Angus) | 94 | 25.8 | 4.18 | -8.8 | 133 | -0.01 |
-| CowDatabase (Hereford) | 101 | 16.4 | 3.87 | +4.4 | 121 | 0.90 |
-| both | 195 | 20.9 | 4.02 | -2.0 | 133 | 0.92 |
+| CowDatabase2 (Black Angus) | 94 | 25.5 | 4.13 | -8.6 | 132 | 0.00 |
+| CowDatabase (Hereford) | 101 | 16.6 | 3.92 | +4.4 | 119 | 0.90 |
+| both | 195 | 20.9 | 4.02 | -1.9 | 132 | 0.92 |
 
-## H4: 90% conformal intervals
+## H4: 90% intervals of the deployed procedure
 
-Calibrated on 30 random animals (within herd) or on the 20 reference animals after recalibration (transfer); coverage measured on the remaining animals, 500 draws.
+What the system shows, scored on animals that set neither the model nor its width. Within a herd: external 5-fold CV (3 seeds), each training fold fits its own WeightModel and conformal width. After transfer: the WeightModel of the source herd, calibrated on k random target animals by `fit_correction` as the API does (intercept only below 5 animals; from 5, slope and intercept when they predict the reference animals better leave-one-out and span 10 kg; LOO residuals of the same rule; never narrower than the model interval; no interval below 9 animals), scored on the other target animals, 500 draws. Ranges are 2.5–97.5 percentiles over folds or draws; the full interval width is twice the half-width.
+
+| setting | groups × animals | coverage [range] | half-width kg [range] | no interval | MAE kg | correction |
+|---|---|---|---|---|---|---|
+| within CowDatabase2 (Black Angus) | 15 × 19 | 0.889 [0.742, 1.000] | 42.5 [37.7, 47.6] | 0 % | 20.7 | external 5-fold CV; WeightModel.fit on each training fold |
+| within CowDatabase (Hereford) | 15 × 20 | 0.904 [0.785, 1.000] | 31.5 [28.9, 34.2] | 0 % | 16.3 | external 5-fold CV; WeightModel.fit on each training fold |
+| cowdb2 -> cowdb1, not calibrated | 1 × 101 | 0.178 [0.178, 0.178] | 43.3 [43.3, 43.3] | 0 % | 107.4 | model interval only |
+| cowdb2 -> cowdb1, k = 5 | 500 × 96 | — | — | 100 % | 24.2 | calibrated: intercept / intercept+slope |
+| cowdb2 -> cowdb1, k = 8 | 500 × 93 | — | — | 100 % | 20.8 | calibrated: intercept / intercept+slope |
+| cowdb2 -> cowdb1, k = 9 | 500 × 92 | 0.947 [0.826, 1.000] | 54.7 [43.3, 133.3] | 0 % | 19.5 | calibrated: intercept / intercept+slope |
+| cowdb2 -> cowdb1, k = 10 | 500 × 91 | 0.949 [0.840, 1.000] | 55.3 [43.3, 133.1] | 0 % | 19.3 | calibrated: intercept / intercept+slope |
+| cowdb2 -> cowdb1, k = 20 | 500 × 81 | 0.950 [0.914, 1.000] | 46.5 [43.3, 63.2] | 0 % | 17.8 | calibrated: intercept+slope |
+| cowdb2 -> cowdb1, k = 30 | 500 × 71 | 0.949 [0.922, 0.986] | 44.7 [43.3, 56.1] | 0 % | 17.3 | calibrated: intercept+slope |
+| cowdb1 -> cowdb2, not calibrated | 1 × 94 | 0.489 [0.489, 0.489] | 30.3 [30.3, 30.3] | 0 % | 37.3 | model interval only |
+| cowdb1 -> cowdb2, k = 5 | 500 × 89 | — | — | 100 % | 30.1 | calibrated: intercept / intercept+slope |
+| cowdb1 -> cowdb2, k = 8 | 500 × 86 | — | — | 100 % | 27.7 | calibrated: intercept / intercept+slope |
+| cowdb1 -> cowdb2, k = 9 | 500 × 85 | 0.872 [0.600, 0.988] | 56.6 [30.3, 106.1] | 0 % | 27.4 | calibrated: intercept / intercept+slope |
+| cowdb1 -> cowdb2, k = 10 | 500 × 84 | 0.885 [0.619, 0.988] | 57.2 [30.9, 98.8] | 0 % | 27.4 | calibrated: intercept / intercept+slope |
+| cowdb1 -> cowdb2, k = 20 | 500 × 74 | 0.890 [0.676, 1.000] | 51.0 [35.6, 81.0] | 0 % | 25.6 | calibrated: intercept / intercept+slope |
+| cowdb1 -> cowdb2, k = 30 | 500 × 64 | 0.904 [0.750, 1.000] | 49.0 [37.8, 66.7] | 0 % | 24.8 | calibrated: intercept / intercept+slope |
+
+## H4 historical control: offset-only procedure
+
+Kept for comparison with earlier reports; not the procedure the system uses. Calibrated on 30 random animals of the seed-averaged out-of-fold residuals (within herd) or on the in-sample residuals of the 20 reference animals after an offset-only recalibration (transfer); coverage measured on the remaining animals, 500 draws.
 
 | setting | coverage [95% range] | half-width kg |
 |---|---|---|
-| within CowDatabase2 (Black Angus) | 0.900 [0.750, 1.000] | 42.5 |
-| within CowDatabase (Hereford) | 0.900 [0.732, 1.000] | 33.3 |
-| cowdb2 → cowdb1, k = 20 | 0.885 [0.691, 0.988] | 95.1 |
-| cowdb1 → cowdb2, k = 20 | 0.890 [0.709, 1.000] | 53.5 |
+| within CowDatabase2 (Black Angus) | 0.900 [0.750, 1.000] | 42.7 |
+| within CowDatabase (Hereford) | 0.900 [0.761, 1.000] | 32.8 |
+| cowdb2 → cowdb1, k = 20 | 0.885 [0.691, 0.988] | 95.3 |
+| cowdb1 → cowdb2, k = 20 | 0.889 [0.703, 1.000] | 53.6 |
 

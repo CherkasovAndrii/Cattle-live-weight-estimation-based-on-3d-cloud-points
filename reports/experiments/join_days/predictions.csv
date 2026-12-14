@@ -1,0 +1,805 @@
+join,model,row_n,file_id,weight_kg,oof
+audited (packaged),manual measurements (robust linear),1,1,415.0,404.0848417390679
+audited (packaged),manual measurements (robust linear),2,2,407.0,394.43399647481374
+audited (packaged),manual measurements (robust linear),3,3,448.0,415.93813572498766
+audited (packaged),manual measurements (robust linear),4,4,443.0,434.8726000554872
+audited (packaged),manual measurements (robust linear),5,5,410.0,443.174042985859
+audited (packaged),manual measurements (robust linear),6,6,441.0,436.8690689523005
+audited (packaged),manual measurements (robust linear),7,7,427.0,403.68286259934416
+audited (packaged),manual measurements (robust linear),8,8,380.0,416.57300828792495
+audited (packaged),manual measurements (robust linear),9,9,416.0,422.0509988913476
+audited (packaged),manual measurements (robust linear),10,10,424.0,450.6476981596581
+audited (packaged),manual measurements (robust linear),11,11,450.0,442.2126406232561
+audited (packaged),manual measurements (robust linear),12,12,429.0,434.4767585127447
+audited (packaged),manual measurements (robust linear),13,13,410.0,418.0381858131116
+audited (packaged),manual measurements (robust linear),14,14,464.0,456.38307878356426
+audited (packaged),manual measurements (robust linear),15,15,407.0,424.8087935059299
+audited (packaged),manual measurements (robust linear),16,16,312.0,283.1883144044696
+audited (packaged),manual measurements (robust linear),17,17,412.0,437.8934057817837
+audited (packaged),manual measurements (robust linear),18,18,414.0,438.91864798494316
+audited (packaged),manual measurements (robust linear),19,19,378.0,380.5715266564569
+audited (packaged),manual measurements (robust linear),20,20,441.0,435.77756700242134
+audited (packaged),manual measurements (robust linear),21,21,373.0,384.92541038217155
+audited (packaged),manual measurements (robust linear),23,22,439.0,443.2775900625414
+audited (packaged),manual measurements (robust linear),24,23,441.0,431.0629541177
+audited (packaged),manual measurements (robust linear),25,24,434.0,415.38215657273884
+audited (packaged),manual measurements (robust linear),26,25,414.0,426.5980816710724
+audited (packaged),manual measurements (robust linear),27,26,400.0,406.8807058671407
+audited (packaged),manual measurements (robust linear),28,27,464.0,472.5343330787417
+audited (packaged),manual measurements (robust linear),29,28,442.0,428.79956195191033
+audited (packaged),manual measurements (robust linear),30,29,416.0,449.62924298100506
+audited (packaged),manual measurements (robust linear),31,30,444.0,458.75671230852606
+audited (packaged),manual measurements (robust linear),32,31,395.0,393.7307262004404
+audited (packaged),manual measurements (robust linear),33,32,293.0,349.39097441411934
+audited (packaged),manual measurements (robust linear),34,33,444.0,454.62270567285503
+audited (packaged),manual measurements (robust linear),36,34,313.0,347.2959703366645
+audited (packaged),manual measurements (robust linear),37,35,445.0,472.63384728777066
+audited (packaged),manual measurements (robust linear),38,36,444.0,470.4779176490207
+audited (packaged),manual measurements (robust linear),39,37,437.0,441.51798090914474
+audited (packaged),manual measurements (robust linear),40,38,375.0,424.2544835444125
+audited (packaged),manual measurements (robust linear),41,39,436.0,445.1351287634443
+audited (packaged),manual measurements (robust linear),42,40,428.0,431.16572354150196
+audited (packaged),manual measurements (robust linear),43,41,362.0,391.8831960650621
+audited (packaged),manual measurements (robust linear),44,43,470.0,440.6713251755531
+audited (packaged),manual measurements (robust linear),45,44,381.0,399.7359789002915
+audited (packaged),manual measurements (robust linear),46,45,462.0,467.16988403505763
+audited (packaged),manual measurements (robust linear),47,46,346.0,313.65503766757683
+audited (packaged),manual measurements (robust linear),48,47,407.0,401.8998303569717
+audited (packaged),manual measurements (robust linear),49,48,366.0,405.61652211879243
+audited (packaged),manual measurements (robust linear),50,49,312.0,420.0475617355699
+audited (packaged),manual measurements (robust linear),51,50,378.0,399.634922617587
+audited (packaged),manual measurements (robust linear),52,51,382.0,394.90260836707773
+audited (packaged),manual measurements (robust linear),53,52,408.0,420.0037772931065
+audited (packaged),manual measurements (robust linear),54,53,323.0,308.8321424358897
+audited (packaged),manual measurements (robust linear),55,54,275.0,312.80608619412743
+audited (packaged),manual measurements (robust linear),56,55,409.0,427.83478480080646
+audited (packaged),manual measurements (robust linear),57,56,331.0,320.9571204103889
+audited (packaged),manual measurements (robust linear),58,57,416.0,415.8178494902322
+audited (packaged),manual measurements (robust linear),59,58,417.0,441.6398278056745
+audited (packaged),manual measurements (robust linear),60,59,243.0,245.76615768802162
+audited (packaged),manual measurements (robust linear),61,60,399.0,429.59492798135113
+audited (packaged),manual measurements (robust linear),62,61,492.0,482.50567507423347
+audited (packaged),manual measurements (robust linear),63,62,605.0,540.7797829915246
+audited (packaged),manual measurements (robust linear),64,63,495.0,486.466306077071
+audited (packaged),manual measurements (robust linear),65,64,565.0,518.8688230332398
+audited (packaged),manual measurements (robust linear),66,65,399.0,407.8303313481965
+audited (packaged),manual measurements (robust linear),67,66,486.0,459.5121651540071
+audited (packaged),manual measurements (robust linear),68,67,495.0,508.89514243234896
+audited (packaged),manual measurements (robust linear),69,68,493.0,492.2848966815345
+audited (packaged),manual measurements (robust linear),70,69,540.0,528.9350401564144
+audited (packaged),manual measurements (robust linear),71,70,486.0,497.4742314786038
+audited (packaged),manual measurements (robust linear),72,71,545.0,490.08194365676553
+audited (packaged),manual measurements (robust linear),73,72,484.0,473.70709024085534
+audited (packaged),manual measurements (robust linear),74,73,411.0,494.4846926512837
+audited (packaged),manual measurements (robust linear),75,74,512.0,478.83533362045364
+audited (packaged),manual measurements (robust linear),76,75,551.0,514.7753889116321
+audited (packaged),manual measurements (robust linear),77,76,479.0,491.4577739452563
+audited (packaged),manual measurements (robust linear),78,77,514.0,503.5345073543905
+audited (packaged),manual measurements (robust linear),79,78,548.0,529.6107007937325
+audited (packaged),manual measurements (robust linear),80,79,548.0,508.9232678208973
+audited (packaged),manual measurements (robust linear),81,80,418.0,452.1886609488385
+audited (packaged),manual measurements (robust linear),82,81,531.0,528.0825344222646
+audited (packaged),manual measurements (robust linear),83,82,512.0,463.14705651392705
+audited (packaged),manual measurements (robust linear),84,83,413.0,443.7368722139985
+audited (packaged),manual measurements (robust linear),85,84,563.0,520.2064447342425
+audited (packaged),manual measurements (robust linear),86,85,511.0,505.8128192863438
+audited (packaged),manual measurements (robust linear),87,86,495.0,461.1427776616414
+audited (packaged),manual measurements (robust linear),88,88,519.0,520.9841372888906
+audited (packaged),manual measurements (robust linear),89,89,549.0,504.3223722131248
+audited (packaged),manual measurements (robust linear),90,90,488.0,468.29470485050996
+audited (packaged),manual measurements (robust linear),91,91,526.0,479.45236157899524
+audited (packaged),manual measurements (robust linear),92,92,573.0,538.3166962443711
+audited (packaged),manual measurements (robust linear),93,93,543.0,505.5652622848812
+audited (packaged),manual measurements (robust linear),94,94,547.0,541.0273705724319
+audited (packaged),manual measurements (robust linear),95,95,466.0,467.85539273840396
+audited (packaged),manual measurements (robust linear),96,96,530.0,496.33214685726733
+audited (packaged),manual measurements (robust linear),97,97,550.0,488.4090294408737
+audited (packaged),manual measurements (robust linear),98,98,520.0,509.406498618304
+audited (packaged),manual measurements (robust linear),99,99,511.0,502.5648797473227
+audited (packaged),manual measurements (robust linear),100,100,532.0,558.9390125872633
+audited (packaged),manual measurements (robust linear),101,101,499.0,494.17420760770756
+audited (packaged),manual measurements (robust linear),102,102,520.0,555.7625683119519
+audited (packaged),manual measurements (robust linear),103,103,535.0,511.88040986244107
+audited (packaged),physics: a·volume + b,1,1,415.0,404.02647016150576
+audited (packaged),physics: a·volume + b,2,2,407.0,401.7955438109326
+audited (packaged),physics: a·volume + b,3,3,448.0,422.79558976238434
+audited (packaged),physics: a·volume + b,4,4,443.0,429.2310077162832
+audited (packaged),physics: a·volume + b,5,5,410.0,426.57219975697296
+audited (packaged),physics: a·volume + b,6,6,441.0,451.0419242503357
+audited (packaged),physics: a·volume + b,7,7,427.0,428.41110132253414
+audited (packaged),physics: a·volume + b,8,8,380.0,381.01129519055377
+audited (packaged),physics: a·volume + b,9,9,416.0,399.71740619910577
+audited (packaged),physics: a·volume + b,10,10,424.0,448.2466022982594
+audited (packaged),physics: a·volume + b,11,11,450.0,437.87352517671354
+audited (packaged),physics: a·volume + b,12,12,429.0,409.6382531713668
+audited (packaged),physics: a·volume + b,13,13,410.0,386.9652181767989
+audited (packaged),physics: a·volume + b,14,14,464.0,426.2033863065368
+audited (packaged),physics: a·volume + b,15,15,407.0,392.2891088430039
+audited (packaged),physics: a·volume + b,16,16,312.0,326.55090490768697
+audited (packaged),physics: a·volume + b,17,17,412.0,387.5504459506783
+audited (packaged),physics: a·volume + b,18,18,414.0,414.90217554227985
+audited (packaged),physics: a·volume + b,19,19,378.0,419.73563938644145
+audited (packaged),physics: a·volume + b,20,20,441.0,436.18203337672696
+audited (packaged),physics: a·volume + b,21,21,373.0,375.5535115978972
+audited (packaged),physics: a·volume + b,23,22,439.0,421.1750966131814
+audited (packaged),physics: a·volume + b,24,23,441.0,418.2660778107319
+audited (packaged),physics: a·volume + b,25,24,434.0,408.581919544151
+audited (packaged),physics: a·volume + b,26,25,414.0,422.8831160455069
+audited (packaged),physics: a·volume + b,27,26,400.0,413.1556525819402
+audited (packaged),physics: a·volume + b,28,27,464.0,481.11454073353764
+audited (packaged),physics: a·volume + b,29,28,442.0,452.87227024514084
+audited (packaged),physics: a·volume + b,30,29,416.0,434.51946949279284
+audited (packaged),physics: a·volume + b,31,30,444.0,432.182754237051
+audited (packaged),physics: a·volume + b,32,31,395.0,424.81127715290404
+audited (packaged),physics: a·volume + b,33,32,293.0,293.6569930304173
+audited (packaged),physics: a·volume + b,34,33,444.0,448.41749099162354
+audited (packaged),physics: a·volume + b,36,34,313.0,357.93121503601026
+audited (packaged),physics: a·volume + b,37,35,445.0,438.3937284392588
+audited (packaged),physics: a·volume + b,38,36,444.0,439.5201041005963
+audited (packaged),physics: a·volume + b,39,37,437.0,477.1940659171779
+audited (packaged),physics: a·volume + b,40,38,375.0,392.2448009298143
+audited (packaged),physics: a·volume + b,41,39,436.0,470.1216388550586
+audited (packaged),physics: a·volume + b,42,40,428.0,443.0511091603838
+audited (packaged),physics: a·volume + b,43,41,362.0,362.5545003177133
+audited (packaged),physics: a·volume + b,44,43,470.0,447.24664729012795
+audited (packaged),physics: a·volume + b,45,44,381.0,392.4004093750587
+audited (packaged),physics: a·volume + b,46,45,462.0,423.0517833855468
+audited (packaged),physics: a·volume + b,47,46,346.0,338.8998042939771
+audited (packaged),physics: a·volume + b,48,47,407.0,399.10042420618464
+audited (packaged),physics: a·volume + b,49,48,366.0,370.24305236497787
+audited (packaged),physics: a·volume + b,50,49,312.0,368.3776457443079
+audited (packaged),physics: a·volume + b,51,50,378.0,399.7689518482916
+audited (packaged),physics: a·volume + b,52,51,382.0,383.8216925826151
+audited (packaged),physics: a·volume + b,53,52,408.0,449.6257029228291
+audited (packaged),physics: a·volume + b,54,53,323.0,312.65028350166773
+audited (packaged),physics: a·volume + b,55,54,275.0,284.17872174635204
+audited (packaged),physics: a·volume + b,56,55,409.0,438.0665177988676
+audited (packaged),physics: a·volume + b,57,56,331.0,314.9321613940182
+audited (packaged),physics: a·volume + b,58,57,416.0,373.732829795215
+audited (packaged),physics: a·volume + b,59,58,417.0,437.43155324671386
+audited (packaged),physics: a·volume + b,60,59,243.0,247.16347057852448
+audited (packaged),physics: a·volume + b,61,60,399.0,417.45470721893355
+audited (packaged),physics: a·volume + b,62,61,492.0,504.73586811688847
+audited (packaged),physics: a·volume + b,63,62,605.0,559.3951710825653
+audited (packaged),physics: a·volume + b,64,63,495.0,482.9452309741611
+audited (packaged),physics: a·volume + b,65,64,565.0,554.1388306314417
+audited (packaged),physics: a·volume + b,66,65,399.0,406.30874920725466
+audited (packaged),physics: a·volume + b,67,66,486.0,494.6075650916593
+audited (packaged),physics: a·volume + b,68,67,495.0,412.6259689058694
+audited (packaged),physics: a·volume + b,69,68,493.0,507.40084734110644
+audited (packaged),physics: a·volume + b,70,69,540.0,516.1787672939294
+audited (packaged),physics: a·volume + b,71,70,486.0,512.4643370998286
+audited (packaged),physics: a·volume + b,72,71,545.0,542.1070291221234
+audited (packaged),physics: a·volume + b,73,72,484.0,507.7435690398419
+audited (packaged),physics: a·volume + b,74,73,411.0,526.4154738030869
+audited (packaged),physics: a·volume + b,75,74,512.0,496.6192610870624
+audited (packaged),physics: a·volume + b,76,75,551.0,550.6229338669093
+audited (packaged),physics: a·volume + b,77,76,479.0,495.24285083285395
+audited (packaged),physics: a·volume + b,78,77,514.0,531.8978060287387
+audited (packaged),physics: a·volume + b,79,78,548.0,519.6217746298788
+audited (packaged),physics: a·volume + b,80,79,548.0,513.7355033318825
+audited (packaged),physics: a·volume + b,81,80,418.0,458.16889438066875
+audited (packaged),physics: a·volume + b,82,81,531.0,548.3470230397625
+audited (packaged),physics: a·volume + b,83,82,512.0,496.9642473795722
+audited (packaged),physics: a·volume + b,84,83,413.0,429.69383429286756
+audited (packaged),physics: a·volume + b,85,84,563.0,544.4199445831025
+audited (packaged),physics: a·volume + b,86,85,511.0,497.5624597924363
+audited (packaged),physics: a·volume + b,87,86,495.0,471.7639983790361
+audited (packaged),physics: a·volume + b,88,88,519.0,533.5772655365766
+audited (packaged),physics: a·volume + b,89,89,549.0,574.7674739312237
+audited (packaged),physics: a·volume + b,90,90,488.0,484.93263646171147
+audited (packaged),physics: a·volume + b,91,91,526.0,494.86969342174405
+audited (packaged),physics: a·volume + b,92,92,573.0,552.2775197899293
+audited (packaged),physics: a·volume + b,93,93,543.0,536.472464177418
+audited (packaged),physics: a·volume + b,94,94,547.0,527.0082027587853
+audited (packaged),physics: a·volume + b,95,95,466.0,462.8368516523927
+audited (packaged),physics: a·volume + b,96,96,530.0,510.0834448666973
+audited (packaged),physics: a·volume + b,97,97,550.0,513.7685912997974
+audited (packaged),physics: a·volume + b,98,98,520.0,527.7615413296347
+audited (packaged),physics: a·volume + b,99,99,511.0,554.46016029488
+audited (packaged),physics: a·volume + b,100,100,532.0,526.7503573648748
+audited (packaged),physics: a·volume + b,101,101,499.0,498.18307361277505
+audited (packaged),physics: a·volume + b,102,102,520.0,512.2121503226781
+audited (packaged),physics: a·volume + b,103,103,535.0,549.5448466593447
+audited (packaged),3-D robust linear,1,1,415.0,399.5370764856763
+audited (packaged),3-D robust linear,2,2,407.0,425.42953606601003
+audited (packaged),3-D robust linear,3,3,448.0,453.14300354733797
+audited (packaged),3-D robust linear,4,4,443.0,439.46260675348213
+audited (packaged),3-D robust linear,5,5,410.0,422.54790139385005
+audited (packaged),3-D robust linear,6,6,441.0,443.44000155106266
+audited (packaged),3-D robust linear,7,7,427.0,435.7143742837405
+audited (packaged),3-D robust linear,8,8,380.0,369.8534359508984
+audited (packaged),3-D robust linear,9,9,416.0,408.2431228223918
+audited (packaged),3-D robust linear,10,10,424.0,443.02745064823847
+audited (packaged),3-D robust linear,11,11,450.0,444.9517376401697
+audited (packaged),3-D robust linear,12,12,429.0,434.3353188546677
+audited (packaged),3-D robust linear,13,13,410.0,402.950190670453
+audited (packaged),3-D robust linear,14,14,464.0,442.53607333222
+audited (packaged),3-D robust linear,15,15,407.0,390.5484453184821
+audited (packaged),3-D robust linear,16,16,312.0,288.4683295624967
+audited (packaged),3-D robust linear,17,17,412.0,390.99922506612177
+audited (packaged),3-D robust linear,18,18,414.0,433.72223963979104
+audited (packaged),3-D robust linear,19,19,378.0,391.4214004012559
+audited (packaged),3-D robust linear,20,20,441.0,439.0581200770938
+audited (packaged),3-D robust linear,21,21,373.0,379.5556296779215
+audited (packaged),3-D robust linear,23,22,439.0,416.01845549654627
+audited (packaged),3-D robust linear,24,23,441.0,418.6137009766756
+audited (packaged),3-D robust linear,25,24,434.0,403.5278670465367
+audited (packaged),3-D robust linear,26,25,414.0,404.7379010211401
+audited (packaged),3-D robust linear,27,26,400.0,411.9052777412162
+audited (packaged),3-D robust linear,28,27,464.0,472.47142750937866
+audited (packaged),3-D robust linear,29,28,442.0,465.3196745794991
+audited (packaged),3-D robust linear,30,29,416.0,437.77141839628405
+audited (packaged),3-D robust linear,31,30,444.0,466.22859536236547
+audited (packaged),3-D robust linear,32,31,395.0,409.880271983271
+audited (packaged),3-D robust linear,33,32,293.0,278.88535373443403
+audited (packaged),3-D robust linear,34,33,444.0,430.14222237085306
+audited (packaged),3-D robust linear,36,34,313.0,351.41604168821243
+audited (packaged),3-D robust linear,37,35,445.0,458.6237602504563
+audited (packaged),3-D robust linear,38,36,444.0,446.13383951471496
+audited (packaged),3-D robust linear,39,37,437.0,444.1785739359473
+audited (packaged),3-D robust linear,40,38,375.0,376.64234473167426
+audited (packaged),3-D robust linear,41,39,436.0,466.67942637752003
+audited (packaged),3-D robust linear,42,40,428.0,426.1318122608576
+audited (packaged),3-D robust linear,43,41,362.0,336.3443224546784
+audited (packaged),3-D robust linear,44,43,470.0,458.94277466504064
+audited (packaged),3-D robust linear,45,44,381.0,379.1642514533598
+audited (packaged),3-D robust linear,46,45,462.0,412.1049324859743
+audited (packaged),3-D robust linear,47,46,346.0,355.44590149442536
+audited (packaged),3-D robust linear,48,47,407.0,399.80778365172534
+audited (packaged),3-D robust linear,49,48,366.0,369.28812963666854
+audited (packaged),3-D robust linear,50,49,312.0,351.23794308631517
+audited (packaged),3-D robust linear,51,50,378.0,399.71324148250085
+audited (packaged),3-D robust linear,52,51,382.0,388.0225429951089
+audited (packaged),3-D robust linear,53,52,408.0,440.37290889244304
+audited (packaged),3-D robust linear,54,53,323.0,326.82773387664713
+audited (packaged),3-D robust linear,55,54,275.0,279.90495598228165
+audited (packaged),3-D robust linear,56,55,409.0,432.4574164806676
+audited (packaged),3-D robust linear,57,56,331.0,330.8322595891439
+audited (packaged),3-D robust linear,58,57,416.0,407.31837376202844
+audited (packaged),3-D robust linear,59,58,417.0,425.5839826424393
+audited (packaged),3-D robust linear,60,59,243.0,240.54739062294385
+audited (packaged),3-D robust linear,61,60,399.0,419.4205691797641
+audited (packaged),3-D robust linear,62,61,492.0,512.683939872363
+audited (packaged),3-D robust linear,63,62,605.0,596.7766692433718
+audited (packaged),3-D robust linear,64,63,495.0,490.46159683693094
+audited (packaged),3-D robust linear,65,64,565.0,556.5243737996301
+audited (packaged),3-D robust linear,66,65,399.0,396.28429451873563
+audited (packaged),3-D robust linear,67,66,486.0,483.5299338947908
+audited (packaged),3-D robust linear,68,67,495.0,473.0444248435342
+audited (packaged),3-D robust linear,69,68,493.0,501.86283241108777
+audited (packaged),3-D robust linear,70,69,540.0,530.9204952294832
+audited (packaged),3-D robust linear,71,70,486.0,486.8792530530078
+audited (packaged),3-D robust linear,72,71,545.0,548.7557134474707
+audited (packaged),3-D robust linear,73,72,484.0,517.5651345204795
+audited (packaged),3-D robust linear,74,73,411.0,534.6549838980749
+audited (packaged),3-D robust linear,75,74,512.0,491.94929477287786
+audited (packaged),3-D robust linear,76,75,551.0,540.3534726043129
+audited (packaged),3-D robust linear,77,76,479.0,490.53253418285277
+audited (packaged),3-D robust linear,78,77,514.0,504.27625771415103
+audited (packaged),3-D robust linear,79,78,548.0,538.1311441972434
+audited (packaged),3-D robust linear,80,79,548.0,495.79902192837756
+audited (packaged),3-D robust linear,81,80,418.0,435.6249099212993
+audited (packaged),3-D robust linear,82,81,531.0,515.7023386319937
+audited (packaged),3-D robust linear,83,82,512.0,508.57726063400924
+audited (packaged),3-D robust linear,84,83,413.0,430.6734769017604
+audited (packaged),3-D robust linear,85,84,563.0,554.30723603393
+audited (packaged),3-D robust linear,86,85,511.0,508.7450855735213
+audited (packaged),3-D robust linear,87,86,495.0,483.04118946668933
+audited (packaged),3-D robust linear,88,88,519.0,519.4277481361406
+audited (packaged),3-D robust linear,89,89,549.0,561.2812922777923
+audited (packaged),3-D robust linear,90,90,488.0,505.4402544188063
+audited (packaged),3-D robust linear,91,91,526.0,505.3390006553441
+audited (packaged),3-D robust linear,92,92,573.0,540.423966645914
+audited (packaged),3-D robust linear,93,93,543.0,539.3900823281667
+audited (packaged),3-D robust linear,94,94,547.0,521.2953783500374
+audited (packaged),3-D robust linear,95,95,466.0,450.9114334420281
+audited (packaged),3-D robust linear,96,96,530.0,509.1185535103308
+audited (packaged),3-D robust linear,97,97,550.0,542.3336378982788
+audited (packaged),3-D robust linear,98,98,520.0,522.1531572139917
+audited (packaged),3-D robust linear,99,99,511.0,532.4448663802884
+audited (packaged),3-D robust linear,100,100,532.0,503.20119840875503
+audited (packaged),3-D robust linear,101,101,499.0,470.4554802548011
+audited (packaged),3-D robust linear,102,102,520.0,528.0929024467586
+audited (packaged),3-D robust linear,103,103,535.0,537.0371653412361
+audited (packaged),3-D ensemble (deployable),1,1,415.0,400.03125305318997
+audited (packaged),3-D ensemble (deployable),2,2,407.0,418.15947682750186
+audited (packaged),3-D ensemble (deployable),3,3,448.0,441.02484613040934
+audited (packaged),3-D ensemble (deployable),4,4,443.0,433.22687797210665
+audited (packaged),3-D ensemble (deployable),5,5,410.0,420.64211894992496
+audited (packaged),3-D ensemble (deployable),6,6,441.0,444.2974109233779
+audited (packaged),3-D ensemble (deployable),7,7,427.0,430.75740919346265
+audited (packaged),3-D ensemble (deployable),8,8,380.0,370.7935095793458
+audited (packaged),3-D ensemble (deployable),9,9,416.0,404.785052001751
+audited (packaged),3-D ensemble (deployable),10,10,424.0,443.2636383215132
+audited (packaged),3-D ensemble (deployable),11,11,450.0,439.2237502323633
+audited (packaged),3-D ensemble (deployable),12,12,429.0,423.9197547324167
+audited (packaged),3-D ensemble (deployable),13,13,410.0,397.8220295928107
+audited (packaged),3-D ensemble (deployable),14,14,464.0,434.8654905861675
+audited (packaged),3-D ensemble (deployable),15,15,407.0,393.24142615752805
+audited (packaged),3-D ensemble (deployable),16,16,312.0,310.0469884992706
+audited (packaged),3-D ensemble (deployable),17,17,412.0,387.8811834513761
+audited (packaged),3-D ensemble (deployable),18,18,414.0,426.420405132388
+audited (packaged),3-D ensemble (deployable),19,19,378.0,398.6012484060988
+audited (packaged),3-D ensemble (deployable),20,20,441.0,433.6634436202806
+audited (packaged),3-D ensemble (deployable),21,21,373.0,380.5614020253894
+audited (packaged),3-D ensemble (deployable),23,22,439.0,416.16485624317266
+audited (packaged),3-D ensemble (deployable),24,23,441.0,420.36272312805585
+audited (packaged),3-D ensemble (deployable),25,24,434.0,406.865739838611
+audited (packaged),3-D ensemble (deployable),26,25,414.0,413.95065283142696
+audited (packaged),3-D ensemble (deployable),27,26,400.0,413.3646928996109
+audited (packaged),3-D ensemble (deployable),28,27,464.0,476.2266250050481
+audited (packaged),3-D ensemble (deployable),29,28,442.0,457.0264314476705
+audited (packaged),3-D ensemble (deployable),30,29,416.0,438.2707042227463
+audited (packaged),3-D ensemble (deployable),31,30,444.0,452.1850908684896
+audited (packaged),3-D ensemble (deployable),32,31,395.0,418.2227169462302
+audited (packaged),3-D ensemble (deployable),33,32,293.0,298.043138797945
+audited (packaged),3-D ensemble (deployable),34,33,444.0,435.2441879626957
+audited (packaged),3-D ensemble (deployable),36,34,313.0,351.343411028976
+audited (packaged),3-D ensemble (deployable),37,35,445.0,443.76446851175234
+audited (packaged),3-D ensemble (deployable),38,36,444.0,451.48563893112
+audited (packaged),3-D ensemble (deployable),39,37,437.0,453.9155836118431
+audited (packaged),3-D ensemble (deployable),40,38,375.0,377.4729869992142
+audited (packaged),3-D ensemble (deployable),41,39,436.0,472.5673783919989
+audited (packaged),3-D ensemble (deployable),42,40,428.0,428.22529869928087
+audited (packaged),3-D ensemble (deployable),43,41,362.0,338.52453404766936
+audited (packaged),3-D ensemble (deployable),44,43,470.0,451.27572317857096
+audited (packaged),3-D ensemble (deployable),45,44,381.0,377.49116304978344
+audited (packaged),3-D ensemble (deployable),46,45,462.0,419.7145243748967
+audited (packaged),3-D ensemble (deployable),47,46,346.0,346.8433863900825
+audited (packaged),3-D ensemble (deployable),48,47,407.0,404.5157756468458
+audited (packaged),3-D ensemble (deployable),49,48,366.0,366.2297301803115
+audited (packaged),3-D ensemble (deployable),50,49,312.0,352.19094517213074
+audited (packaged),3-D ensemble (deployable),51,50,378.0,407.7281230192073
+audited (packaged),3-D ensemble (deployable),52,51,382.0,392.86014588108617
+audited (packaged),3-D ensemble (deployable),53,52,408.0,447.1898807187222
+audited (packaged),3-D ensemble (deployable),54,53,323.0,323.9720942387625
+audited (packaged),3-D ensemble (deployable),55,54,275.0,292.80549778977195
+audited (packaged),3-D ensemble (deployable),56,55,409.0,432.4123970605917
+audited (packaged),3-D ensemble (deployable),57,56,331.0,324.51101117267604
+audited (packaged),3-D ensemble (deployable),58,57,416.0,396.60951801942707
+audited (packaged),3-D ensemble (deployable),59,58,417.0,428.5003726004549
+audited (packaged),3-D ensemble (deployable),60,59,243.0,265.98370507999994
+audited (packaged),3-D ensemble (deployable),61,60,399.0,418.7542621061046
+audited (packaged),3-D ensemble (deployable),62,61,492.0,512.0546807656593
+audited (packaged),3-D ensemble (deployable),63,62,605.0,569.8777519055061
+audited (packaged),3-D ensemble (deployable),64,63,495.0,489.8691358759623
+audited (packaged),3-D ensemble (deployable),65,64,565.0,553.3802888965878
+audited (packaged),3-D ensemble (deployable),66,65,399.0,399.09752205165415
+audited (packaged),3-D ensemble (deployable),67,66,486.0,490.40974534474174
+audited (packaged),3-D ensemble (deployable),68,67,495.0,439.73378793204074
+audited (packaged),3-D ensemble (deployable),69,68,493.0,501.78251474103143
+audited (packaged),3-D ensemble (deployable),70,69,540.0,531.7865793756212
+audited (packaged),3-D ensemble (deployable),71,70,486.0,506.04959248080894
+audited (packaged),3-D ensemble (deployable),72,71,545.0,549.5819990923359
+audited (packaged),3-D ensemble (deployable),73,72,484.0,509.62677260776843
+audited (packaged),3-D ensemble (deployable),74,73,411.0,532.9281499828415
+audited (packaged),3-D ensemble (deployable),75,74,512.0,490.60693382070275
+audited (packaged),3-D ensemble (deployable),76,75,551.0,548.0148480183685
+audited (packaged),3-D ensemble (deployable),77,76,479.0,493.16529619213225
+audited (packaged),3-D ensemble (deployable),78,77,514.0,514.3740102722875
+audited (packaged),3-D ensemble (deployable),79,78,548.0,536.4978093049301
+audited (packaged),3-D ensemble (deployable),80,79,548.0,502.57211156998056
+audited (packaged),3-D ensemble (deployable),81,80,418.0,438.8893654205705
+audited (packaged),3-D ensemble (deployable),82,81,531.0,532.016254590824
+audited (packaged),3-D ensemble (deployable),83,82,512.0,497.5806550159053
+audited (packaged),3-D ensemble (deployable),84,83,413.0,427.1052507126452
+audited (packaged),3-D ensemble (deployable),85,84,563.0,545.7907292315905
+audited (packaged),3-D ensemble (deployable),86,85,511.0,505.7261152685787
+audited (packaged),3-D ensemble (deployable),87,86,495.0,474.5777346629683
+audited (packaged),3-D ensemble (deployable),88,88,519.0,520.4434607385863
+audited (packaged),3-D ensemble (deployable),89,89,549.0,562.553174768217
+audited (packaged),3-D ensemble (deployable),90,90,488.0,501.9351123018135
+audited (packaged),3-D ensemble (deployable),91,91,526.0,505.53473187973424
+audited (packaged),3-D ensemble (deployable),92,92,573.0,543.0041123643467
+audited (packaged),3-D ensemble (deployable),93,93,543.0,543.257431181811
+audited (packaged),3-D ensemble (deployable),94,94,547.0,529.1745695745767
+audited (packaged),3-D ensemble (deployable),95,95,466.0,452.42057440028555
+audited (packaged),3-D ensemble (deployable),96,96,530.0,507.70465857431947
+audited (packaged),3-D ensemble (deployable),97,97,550.0,524.0552631237871
+audited (packaged),3-D ensemble (deployable),98,98,520.0,531.4867473600768
+audited (packaged),3-D ensemble (deployable),99,99,511.0,541.2471435522092
+audited (packaged),3-D ensemble (deployable),100,100,532.0,508.3124488069032
+audited (packaged),3-D ensemble (deployable),101,101,499.0,481.28388714192096
+audited (packaged),3-D ensemble (deployable),102,102,520.0,528.0531039527607
+audited (packaged),3-D ensemble (deployable),103,103,535.0,539.2136170559829
+per day,manual measurements (robust linear),1,1,415.0,403.8916827121522
+per day,manual measurements (robust linear),2,2,407.0,395.15981221838126
+per day,manual measurements (robust linear),3,3,448.0,415.0506682842717
+per day,manual measurements (robust linear),4,4,443.0,434.2015791495061
+per day,manual measurements (robust linear),5,5,410.0,445.3905437543596
+per day,manual measurements (robust linear),6,6,441.0,436.9382991353012
+per day,manual measurements (robust linear),7,7,427.0,404.43822270322005
+per day,manual measurements (robust linear),8,8,380.0,415.32376906082607
+per day,manual measurements (robust linear),9,9,416.0,421.9865318584302
+per day,manual measurements (robust linear),10,10,424.0,451.0787632036594
+per day,manual measurements (robust linear),11,11,450.0,442.22460694777584
+per day,manual measurements (robust linear),12,12,429.0,433.806620093064
+per day,manual measurements (robust linear),13,13,410.0,417.6672854825737
+per day,manual measurements (robust linear),14,14,464.0,455.2336664688584
+per day,manual measurements (robust linear),15,15,407.0,424.49153485665903
+per day,manual measurements (robust linear),16,16,312.0,283.47760342776
+per day,manual measurements (robust linear),17,17,412.0,436.3385210201659
+per day,manual measurements (robust linear),18,18,414.0,438.65075604547275
+per day,manual measurements (robust linear),19,19,378.0,381.7760984311528
+per day,manual measurements (robust linear),20,20,441.0,436.19941179189027
+per day,manual measurements (robust linear),21,21,373.0,384.9842320274801
+per day,manual measurements (robust linear),23,22,439.0,443.08750979786964
+per day,manual measurements (robust linear),24,23,441.0,430.18784060202324
+per day,manual measurements (robust linear),25,24,434.0,415.5099036811779
+per day,manual measurements (robust linear),26,25,414.0,426.17289775627626
+per day,manual measurements (robust linear),27,26,400.0,408.3226710413905
+per day,manual measurements (robust linear),28,27,464.0,473.4961739987587
+per day,manual measurements (robust linear),29,28,442.0,428.70546111808517
+per day,manual measurements (robust linear),30,29,416.0,448.90339735818014
+per day,manual measurements (robust linear),31,30,444.0,458.2488117910401
+per day,manual measurements (robust linear),32,31,395.0,392.5814656983895
+per day,manual measurements (robust linear),33,32,293.0,349.5494573185994
+per day,manual measurements (robust linear),34,33,444.0,454.8709244092208
+per day,manual measurements (robust linear),35,35,440.0,422.4378899315765
+per day,manual measurements (robust linear),36,36,313.0,344.21808622377915
+per day,manual measurements (robust linear),37,37,445.0,472.6573534589047
+per day,manual measurements (robust linear),38,38,444.0,470.3871678306535
+per day,manual measurements (robust linear),39,39,437.0,441.805025686887
+per day,manual measurements (robust linear),40,40,375.0,423.6896878967611
+per day,manual measurements (robust linear),41,42,436.0,444.34842810304815
+per day,manual measurements (robust linear),42,43,428.0,431.2856331739607
+per day,manual measurements (robust linear),43,44,362.0,389.15901550367886
+per day,manual measurements (robust linear),45,45,381.0,399.9183697179941
+per day,manual measurements (robust linear),47,46,346.0,313.1567143669692
+per day,manual measurements (robust linear),48,47,407.0,404.3535772997572
+per day,manual measurements (robust linear),49,48,366.0,405.39176617887404
+per day,manual measurements (robust linear),50,49,312.0,418.58606632168187
+per day,manual measurements (robust linear),51,50,378.0,399.16874478241255
+per day,manual measurements (robust linear),52,51,382.0,394.9287747300624
+per day,manual measurements (robust linear),53,52,408.0,420.2297686982618
+per day,manual measurements (robust linear),54,53,323.0,308.82877132687315
+per day,manual measurements (robust linear),55,54,275.0,314.7322413723842
+per day,manual measurements (robust linear),56,55,409.0,428.91320571461466
+per day,manual measurements (robust linear),57,56,331.0,320.1451104308229
+per day,manual measurements (robust linear),58,57,416.0,415.94293017165836
+per day,manual measurements (robust linear),59,58,417.0,443.2850063394323
+per day,manual measurements (robust linear),60,59,243.0,248.34889381345957
+per day,manual measurements (robust linear),61,60,399.0,428.64667357627997
+per day,manual measurements (robust linear),62,61,492.0,481.5889945880983
+per day,manual measurements (robust linear),63,62,605.0,544.4470611040871
+per day,manual measurements (robust linear),64,63,495.0,484.86982836661275
+per day,manual measurements (robust linear),65,64,565.0,518.342891059441
+per day,manual measurements (robust linear),66,65,399.0,407.59729612983165
+per day,manual measurements (robust linear),67,66,486.0,458.18540774673403
+per day,manual measurements (robust linear),68,67,495.0,510.90974018360777
+per day,manual measurements (robust linear),69,68,493.0,491.2935216531629
+per day,manual measurements (robust linear),70,69,540.0,527.0578994888494
+per day,manual measurements (robust linear),71,70,486.0,498.50742090124413
+per day,manual measurements (robust linear),72,71,545.0,489.8167444834098
+per day,manual measurements (robust linear),73,72,484.0,473.74268183490074
+per day,manual measurements (robust linear),74,73,411.0,493.6816377050883
+per day,manual measurements (robust linear),75,74,512.0,476.02409935587605
+per day,manual measurements (robust linear),76,75,551.0,514.752680564794
+per day,manual measurements (robust linear),77,76,479.0,492.4237082664978
+per day,manual measurements (robust linear),78,77,514.0,504.8758687421793
+per day,manual measurements (robust linear),79,78,548.0,527.7346618980089
+per day,manual measurements (robust linear),80,79,548.0,508.09496250466054
+per day,manual measurements (robust linear),81,80,418.0,452.28352231340205
+per day,manual measurements (robust linear),82,81,531.0,529.2677998718832
+per day,manual measurements (robust linear),83,82,512.0,463.43047904975947
+per day,manual measurements (robust linear),84,83,413.0,440.2543331648794
+per day,manual measurements (robust linear),85,84,563.0,519.8471789733723
+per day,manual measurements (robust linear),86,85,511.0,505.6386033587751
+per day,manual measurements (robust linear),87,86,495.0,461.1261550954652
+per day,manual measurements (robust linear),88,88,519.0,522.225692018432
+per day,manual measurements (robust linear),89,89,549.0,505.0110174624586
+per day,manual measurements (robust linear),90,90,488.0,467.68085073093624
+per day,manual measurements (robust linear),91,91,526.0,478.56301714193177
+per day,manual measurements (robust linear),92,92,573.0,536.561628135012
+per day,manual measurements (robust linear),93,93,543.0,505.3240727714484
+per day,manual measurements (robust linear),94,94,547.0,539.3293418427438
+per day,manual measurements (robust linear),95,95,466.0,468.03373111211965
+per day,manual measurements (robust linear),96,96,530.0,496.9629609834383
+per day,manual measurements (robust linear),97,97,550.0,488.06957103801176
+per day,manual measurements (robust linear),98,98,520.0,509.60785007995963
+per day,manual measurements (robust linear),99,99,511.0,502.9837895252347
+per day,manual measurements (robust linear),100,100,532.0,559.5984127750605
+per day,manual measurements (robust linear),101,101,499.0,494.03453964997254
+per day,manual measurements (robust linear),102,102,520.0,556.8844452022447
+per day,manual measurements (robust linear),103,103,535.0,512.5833095163367
+per day,physics: a·volume + b,1,1,415.0,403.76720292162196
+per day,physics: a·volume + b,2,2,407.0,401.37657375015203
+per day,physics: a·volume + b,3,3,448.0,422.0872734196449
+per day,physics: a·volume + b,4,4,443.0,428.50617675452014
+per day,physics: a·volume + b,5,5,410.0,426.65014408387543
+per day,physics: a·volume + b,6,6,441.0,449.9717972350468
+per day,physics: a·volume + b,7,7,427.0,427.0143681516121
+per day,physics: a·volume + b,8,8,380.0,380.32624645755834
+per day,physics: a·volume + b,9,9,416.0,398.3756480312682
+per day,physics: a·volume + b,10,10,424.0,446.54973423121174
+per day,physics: a·volume + b,11,11,450.0,436.95057646340746
+per day,physics: a·volume + b,12,12,429.0,409.042358815225
+per day,physics: a·volume + b,13,13,410.0,385.6071590591739
+per day,physics: a·volume + b,14,14,464.0,425.27820291300816
+per day,physics: a·volume + b,15,15,407.0,391.7615284137595
+per day,physics: a·volume + b,16,16,312.0,328.11107696853185
+per day,physics: a·volume + b,17,17,412.0,386.3051894688624
+per day,physics: a·volume + b,18,18,414.0,414.1919443242623
+per day,physics: a·volume + b,19,19,378.0,418.39120831794963
+per day,physics: a·volume + b,20,20,441.0,435.1221663359026
+per day,physics: a·volume + b,21,21,373.0,374.62897579124694
+per day,physics: a·volume + b,23,22,439.0,420.497139337859
+per day,physics: a·volume + b,24,23,441.0,417.36072717473064
+per day,physics: a·volume + b,25,24,434.0,408.88513447339744
+per day,physics: a·volume + b,26,25,414.0,422.1502660860841
+per day,physics: a·volume + b,27,26,400.0,412.30674076333764
+per day,physics: a·volume + b,28,27,464.0,480.0848345709736
+per day,physics: a·volume + b,29,28,442.0,451.45982439237787
+per day,physics: a·volume + b,30,29,416.0,433.7183216397746
+per day,physics: a·volume + b,31,30,444.0,431.29699702256164
+per day,physics: a·volume + b,32,31,395.0,423.8437131690756
+per day,physics: a·volume + b,33,32,293.0,293.6316463672532
+per day,physics: a·volume + b,34,33,444.0,447.37225289821333
+per day,physics: a·volume + b,35,35,440.0,438.13707135359044
+per day,physics: a·volume + b,36,36,313.0,439.7267061636154
+per day,physics: a·volume + b,37,37,445.0,477.1288053360437
+per day,physics: a·volume + b,38,38,444.0,391.3234009896817
+per day,physics: a·volume + b,39,39,437.0,468.41468781263694
+per day,physics: a·volume + b,40,40,375.0,442.5159368637327
+per day,physics: a·volume + b,41,42,436.0,410.1083037658712
+per day,physics: a·volume + b,42,43,428.0,448.20360631371716
+per day,physics: a·volume + b,43,44,362.0,391.0716695026016
+per day,physics: a·volume + b,45,45,381.0,423.94502027288735
+per day,physics: a·volume + b,47,46,346.0,339.01918271875667
+per day,physics: a·volume + b,48,47,407.0,398.2692996403524
+per day,physics: a·volume + b,49,48,366.0,369.76100327747326
+per day,physics: a·volume + b,50,49,312.0,368.7635731452989
+per day,physics: a·volume + b,51,50,378.0,398.73187363636777
+per day,physics: a·volume + b,52,51,382.0,383.62824893245636
+per day,physics: a·volume + b,53,52,408.0,449.00067609427305
+per day,physics: a·volume + b,54,53,323.0,313.48280625117866
+per day,physics: a·volume + b,55,54,275.0,285.4127782318029
+per day,physics: a·volume + b,56,55,409.0,437.98930908565154
+per day,physics: a·volume + b,57,56,331.0,314.3250677643144
+per day,physics: a·volume + b,58,57,416.0,372.7820491556014
+per day,physics: a·volume + b,59,58,417.0,436.35262919170657
+per day,physics: a·volume + b,60,59,243.0,248.4455570630791
+per day,physics: a·volume + b,61,60,399.0,415.9022897185888
+per day,physics: a·volume + b,62,61,492.0,504.036035207702
+per day,physics: a·volume + b,63,62,605.0,558.1202684807643
+per day,physics: a·volume + b,64,63,495.0,481.05715533134236
+per day,physics: a·volume + b,65,64,565.0,552.0953680462428
+per day,physics: a·volume + b,66,65,399.0,405.9633690679516
+per day,physics: a·volume + b,67,66,486.0,493.2058775495817
+per day,physics: a·volume + b,68,67,495.0,411.3930042021674
+per day,physics: a·volume + b,69,68,493.0,505.2229979457428
+per day,physics: a·volume + b,70,69,540.0,514.9535055292738
+per day,physics: a·volume + b,71,70,486.0,511.41379826008995
+per day,physics: a·volume + b,72,71,545.0,539.6948988108513
+per day,physics: a·volume + b,73,72,484.0,505.31000692093346
+per day,physics: a·volume + b,74,73,411.0,523.4783173232969
+per day,physics: a·volume + b,75,74,512.0,494.0363796489886
+per day,physics: a·volume + b,76,75,551.0,547.8508384361431
+per day,physics: a·volume + b,77,76,479.0,494.98257853812754
+per day,physics: a·volume + b,78,77,514.0,529.491159665452
+per day,physics: a·volume + b,79,78,548.0,517.3090025458704
+per day,physics: a·volume + b,80,79,548.0,511.36085732679874
+per day,physics: a·volume + b,81,80,418.0,457.966169074728
+per day,physics: a·volume + b,82,81,531.0,547.2814517875215
+per day,physics: a·volume + b,83,82,512.0,495.12352364538947
+per day,physics: a·volume + b,84,83,413.0,428.9201407663633
+per day,physics: a·volume + b,85,84,563.0,542.7688096321228
+per day,physics: a·volume + b,86,85,511.0,494.5133815096109
+per day,physics: a·volume + b,87,86,495.0,470.2376385591962
+per day,physics: a·volume + b,88,88,519.0,534.0138850224095
+per day,physics: a·volume + b,89,89,549.0,572.1778833442286
+per day,physics: a·volume + b,90,90,488.0,483.3898867258423
+per day,physics: a·volume + b,91,91,526.0,494.6177849951061
+per day,physics: a·volume + b,92,92,573.0,551.2964409336475
+per day,physics: a·volume + b,93,93,543.0,536.2694075354544
+per day,physics: a·volume + b,94,94,547.0,524.1923177145316
+per day,physics: a·volume + b,95,95,466.0,462.8295110660407
+per day,physics: a·volume + b,96,96,530.0,507.8752202958136
+per day,physics: a·volume + b,97,97,550.0,512.2488073596293
+per day,physics: a·volume + b,98,98,520.0,525.0169975687244
+per day,physics: a·volume + b,99,99,511.0,553.0737238649757
+per day,physics: a·volume + b,100,100,532.0,526.0000338650334
+per day,physics: a·volume + b,101,101,499.0,496.9262629953593
+per day,physics: a·volume + b,102,102,520.0,511.48209409864967
+per day,physics: a·volume + b,103,103,535.0,548.4562748407257
+per day,3-D robust linear,1,1,415.0,401.47791267298624
+per day,3-D robust linear,2,2,407.0,426.1854111984209
+per day,3-D robust linear,3,3,448.0,449.1146527131053
+per day,3-D robust linear,4,4,443.0,444.2062695258158
+per day,3-D robust linear,5,5,410.0,426.8834352612138
+per day,3-D robust linear,6,6,441.0,445.11062441099455
+per day,3-D robust linear,7,7,427.0,430.8686148981134
+per day,3-D robust linear,8,8,380.0,362.98649138919404
+per day,3-D robust linear,9,9,416.0,404.5332188546367
+per day,3-D robust linear,10,10,424.0,441.17217101286633
+per day,3-D robust linear,11,11,450.0,443.04229758044096
+per day,3-D robust linear,12,12,429.0,432.97758525219945
+per day,3-D robust linear,13,13,410.0,400.70085656979904
+per day,3-D robust linear,14,14,464.0,440.84910946919734
+per day,3-D robust linear,15,15,407.0,386.3432590475353
+per day,3-D robust linear,16,16,312.0,289.3601622225141
+per day,3-D robust linear,17,17,412.0,389.38019140611016
+per day,3-D robust linear,18,18,414.0,435.816390184067
+per day,3-D robust linear,19,19,378.0,390.39244010991746
+per day,3-D robust linear,20,20,441.0,437.2292519545899
+per day,3-D robust linear,21,21,373.0,379.83092126579174
+per day,3-D robust linear,23,22,439.0,415.74317380906115
+per day,3-D robust linear,24,23,441.0,418.1404821534828
+per day,3-D robust linear,25,24,434.0,402.1900230192029
+per day,3-D robust linear,26,25,414.0,397.9491120052891
+per day,3-D robust linear,27,26,400.0,412.5329567559089
+per day,3-D robust linear,28,27,464.0,469.7970462137424
+per day,3-D robust linear,29,28,442.0,465.1584542125518
+per day,3-D robust linear,30,29,416.0,437.0098888339545
+per day,3-D robust linear,31,30,444.0,467.2474842277914
+per day,3-D robust linear,32,31,395.0,406.97302965772815
+per day,3-D robust linear,33,32,293.0,277.21957252451585
+per day,3-D robust linear,34,33,444.0,427.4740027952113
+per day,3-D robust linear,35,35,440.0,459.65263251692966
+per day,3-D robust linear,36,36,313.0,446.8127322619148
+per day,3-D robust linear,37,37,445.0,447.52556322507235
+per day,3-D robust linear,38,38,444.0,372.7409381221745
+per day,3-D robust linear,39,39,437.0,461.8131646481637
+per day,3-D robust linear,40,40,375.0,428.18254995635573
+per day,3-D robust linear,41,42,436.0,406.3724253652132
+per day,3-D robust linear,42,43,428.0,457.2547445460651
+per day,3-D robust linear,43,44,362.0,371.8495551347488
+per day,3-D robust linear,45,45,381.0,412.2324449799652
+per day,3-D robust linear,47,46,346.0,346.52887986959024
+per day,3-D robust linear,48,47,407.0,401.3110289521726
+per day,3-D robust linear,49,48,366.0,373.1486985723189
+per day,3-D robust linear,50,49,312.0,351.28222332137
+per day,3-D robust linear,51,50,378.0,395.0354953092689
+per day,3-D robust linear,52,51,382.0,387.0890834026322
+per day,3-D robust linear,53,52,408.0,439.2636070372229
+per day,3-D robust linear,54,53,323.0,322.6736736435665
+per day,3-D robust linear,55,54,275.0,275.7137780965406
+per day,3-D robust linear,56,55,409.0,433.6426550402795
+per day,3-D robust linear,57,56,331.0,327.81791855448
+per day,3-D robust linear,58,57,416.0,415.9604024583505
+per day,3-D robust linear,59,58,417.0,426.5942078005054
+per day,3-D robust linear,60,59,243.0,241.42225750634535
+per day,3-D robust linear,61,60,399.0,417.68941711719515
+per day,3-D robust linear,62,61,492.0,511.1470852968147
+per day,3-D robust linear,63,62,605.0,597.009955675286
+per day,3-D robust linear,64,63,495.0,486.8842770902003
+per day,3-D robust linear,65,64,565.0,552.3628553412558
+per day,3-D robust linear,66,65,399.0,394.89850143592383
+per day,3-D robust linear,67,66,486.0,482.47333353781295
+per day,3-D robust linear,68,67,495.0,477.9980399106944
+per day,3-D robust linear,69,68,493.0,496.0930592265475
+per day,3-D robust linear,70,69,540.0,529.3639107960674
+per day,3-D robust linear,71,70,486.0,489.21859252272316
+per day,3-D robust linear,72,71,545.0,548.516997339101
+per day,3-D robust linear,73,72,484.0,510.7123596297827
+per day,3-D robust linear,74,73,411.0,528.9743038454717
+per day,3-D robust linear,75,74,512.0,490.8887659643959
+per day,3-D robust linear,76,75,551.0,543.1324100149511
+per day,3-D robust linear,77,76,479.0,487.79414545581346
+per day,3-D robust linear,78,77,514.0,505.99940629629674
+per day,3-D robust linear,79,78,548.0,534.2266145042746
+per day,3-D robust linear,80,79,548.0,495.4820492473251
+per day,3-D robust linear,81,80,418.0,441.0947364610397
+per day,3-D robust linear,82,81,531.0,518.6897364721219
+per day,3-D robust linear,83,82,512.0,497.49082207468956
+per day,3-D robust linear,84,83,413.0,433.3585497738348
+per day,3-D robust linear,85,84,563.0,551.2481846657556
+per day,3-D robust linear,86,85,511.0,507.14262819443536
+per day,3-D robust linear,87,86,495.0,482.60884117035494
+per day,3-D robust linear,88,88,519.0,515.3045102529662
+per day,3-D robust linear,89,89,549.0,557.7406950811741
+per day,3-D robust linear,90,90,488.0,505.0096093334031
+per day,3-D robust linear,91,91,526.0,504.6065598338261
+per day,3-D robust linear,92,92,573.0,544.433577933283
+per day,3-D robust linear,93,93,543.0,537.3801562816984
+per day,3-D robust linear,94,94,547.0,526.0799107302454
+per day,3-D robust linear,95,95,466.0,450.64645822993805
+per day,3-D robust linear,96,96,530.0,503.08345799097617
+per day,3-D robust linear,97,97,550.0,535.6369482466437
+per day,3-D robust linear,98,98,520.0,524.2360393417805
+per day,3-D robust linear,99,99,511.0,528.0234211091691
+per day,3-D robust linear,100,100,532.0,502.6838398292248
+per day,3-D robust linear,101,101,499.0,469.2956046892285
+per day,3-D robust linear,102,102,520.0,528.7300474045303
+per day,3-D robust linear,103,103,535.0,534.2638407783218
+per day,3-D ensemble (deployable),1,1,415.0,402.2132617687816
+per day,3-D ensemble (deployable),2,2,407.0,419.5221809457438
+per day,3-D ensemble (deployable),3,3,448.0,437.92258468782785
+per day,3-D ensemble (deployable),4,4,443.0,432.94401724007696
+per day,3-D ensemble (deployable),5,5,410.0,423.21871997827367
+per day,3-D ensemble (deployable),6,6,441.0,440.43137911583256
+per day,3-D ensemble (deployable),7,7,427.0,423.45568544879353
+per day,3-D ensemble (deployable),8,8,380.0,367.100942285423
+per day,3-D ensemble (deployable),9,9,416.0,402.8009324538269
+per day,3-D ensemble (deployable),10,10,424.0,441.5886239379548
+per day,3-D ensemble (deployable),11,11,450.0,440.4293360262912
+per day,3-D ensemble (deployable),12,12,429.0,424.0930382839263
+per day,3-D ensemble (deployable),13,13,410.0,396.0154484182385
+per day,3-D ensemble (deployable),14,14,464.0,434.21704027985027
+per day,3-D ensemble (deployable),15,15,407.0,391.85008791091013
+per day,3-D ensemble (deployable),16,16,312.0,312.46640575999714
+per day,3-D ensemble (deployable),17,17,412.0,390.15925728631305
+per day,3-D ensemble (deployable),18,18,414.0,427.8992746951494
+per day,3-D ensemble (deployable),19,19,378.0,400.9356341830156
+per day,3-D ensemble (deployable),20,20,441.0,429.62460738889195
+per day,3-D ensemble (deployable),21,21,373.0,378.4585470746703
+per day,3-D ensemble (deployable),23,22,439.0,416.3224524919577
+per day,3-D ensemble (deployable),24,23,441.0,419.6732957218883
+per day,3-D ensemble (deployable),25,24,434.0,408.4909720181508
+per day,3-D ensemble (deployable),26,25,414.0,408.21512181102963
+per day,3-D ensemble (deployable),27,26,400.0,410.35941513805545
+per day,3-D ensemble (deployable),28,27,464.0,474.51752991162056
+per day,3-D ensemble (deployable),29,28,442.0,454.44773194848403
+per day,3-D ensemble (deployable),30,29,416.0,435.0259582681583
+per day,3-D ensemble (deployable),31,30,444.0,452.1352946069238
+per day,3-D ensemble (deployable),32,31,395.0,410.9195183142584
+per day,3-D ensemble (deployable),33,32,293.0,298.1845010224114
+per day,3-D ensemble (deployable),34,33,444.0,426.5767219122446
+per day,3-D ensemble (deployable),35,35,440.0,441.630819175413
+per day,3-D ensemble (deployable),36,36,313.0,447.95794139119045
+per day,3-D ensemble (deployable),37,37,445.0,455.8370449316162
+per day,3-D ensemble (deployable),38,38,444.0,371.472655495587
+per day,3-D ensemble (deployable),39,39,437.0,467.5326694119807
+per day,3-D ensemble (deployable),40,40,375.0,428.33862066382983
+per day,3-D ensemble (deployable),41,42,436.0,407.4204534961562
+per day,3-D ensemble (deployable),42,43,428.0,450.8968678041539
+per day,3-D ensemble (deployable),43,44,362.0,375.6517481438119
+per day,3-D ensemble (deployable),45,45,381.0,413.4955315545987
+per day,3-D ensemble (deployable),47,46,346.0,342.3203015598708
+per day,3-D ensemble (deployable),48,47,407.0,395.1284889985878
+per day,3-D ensemble (deployable),49,48,366.0,373.7621198288454
+per day,3-D ensemble (deployable),50,49,312.0,354.1073689981025
+per day,3-D ensemble (deployable),51,50,378.0,406.45384907068654
+per day,3-D ensemble (deployable),52,51,382.0,394.64786984794273
+per day,3-D ensemble (deployable),53,52,408.0,439.82565162367564
+per day,3-D ensemble (deployable),54,53,323.0,321.4414625259023
+per day,3-D ensemble (deployable),55,54,275.0,294.673365874541
+per day,3-D ensemble (deployable),56,55,409.0,432.59771508314054
+per day,3-D ensemble (deployable),57,56,331.0,324.2534101923034
+per day,3-D ensemble (deployable),58,57,416.0,399.63049351628246
+per day,3-D ensemble (deployable),59,58,417.0,429.2112411843319
+per day,3-D ensemble (deployable),60,59,243.0,269.86338975920694
+per day,3-D ensemble (deployable),61,60,399.0,420.61165766269886
+per day,3-D ensemble (deployable),62,61,492.0,511.70819631132247
+per day,3-D ensemble (deployable),63,62,605.0,569.169170407745
+per day,3-D ensemble (deployable),64,63,495.0,485.96154360120016
+per day,3-D ensemble (deployable),65,64,565.0,551.1448994967885
+per day,3-D ensemble (deployable),66,65,399.0,396.7797176409365
+per day,3-D ensemble (deployable),67,66,486.0,489.3356849552961
+per day,3-D ensemble (deployable),68,67,495.0,446.2879901987929
+per day,3-D ensemble (deployable),69,68,493.0,500.34093831292085
+per day,3-D ensemble (deployable),70,69,540.0,529.2181769102184
+per day,3-D ensemble (deployable),71,70,486.0,503.1686774676633
+per day,3-D ensemble (deployable),72,71,545.0,547.7569343661255
+per day,3-D ensemble (deployable),73,72,484.0,501.5858728353052
+per day,3-D ensemble (deployable),74,73,411.0,529.901345226554
+per day,3-D ensemble (deployable),75,74,512.0,490.6911357868039
+per day,3-D ensemble (deployable),76,75,551.0,547.8224990209702
+per day,3-D ensemble (deployable),77,76,479.0,489.8783576438709
+per day,3-D ensemble (deployable),78,77,514.0,512.9050881702377
+per day,3-D ensemble (deployable),79,78,548.0,534.0730696870646
+per day,3-D ensemble (deployable),80,79,548.0,501.5342669092735
+per day,3-D ensemble (deployable),81,80,418.0,442.2883800782298
+per day,3-D ensemble (deployable),82,81,531.0,533.8928859243717
+per day,3-D ensemble (deployable),83,82,512.0,491.6780860211867
+per day,3-D ensemble (deployable),84,83,413.0,426.2655184585419
+per day,3-D ensemble (deployable),85,84,563.0,545.0468199629383
+per day,3-D ensemble (deployable),86,85,511.0,501.6798053153533
+per day,3-D ensemble (deployable),87,86,495.0,472.75466988460767
+per day,3-D ensemble (deployable),88,88,519.0,521.1930570049003
+per day,3-D ensemble (deployable),89,89,549.0,559.5738264507074
+per day,3-D ensemble (deployable),90,90,488.0,502.46318639047104
+per day,3-D ensemble (deployable),91,91,526.0,503.93966142233865
+per day,3-D ensemble (deployable),92,92,573.0,544.5822498846853
+per day,3-D ensemble (deployable),93,93,543.0,541.1882876267118
+per day,3-D ensemble (deployable),94,94,547.0,528.68817621471
+per day,3-D ensemble (deployable),95,95,466.0,445.23695140677154
+per day,3-D ensemble (deployable),96,96,530.0,500.1782295826891
+per day,3-D ensemble (deployable),97,97,550.0,520.6950006933096
+per day,3-D ensemble (deployable),98,98,520.0,529.8610788780825
+per day,3-D ensemble (deployable),99,99,511.0,537.3877977759857
+per day,3-D ensemble (deployable),100,100,532.0,509.9383400474605
+per day,3-D ensemble (deployable),101,101,499.0,479.1272727866938
+per day,3-D ensemble (deployable),102,102,520.0,529.3069783483421
+per day,3-D ensemble (deployable),103,103,535.0,538.3677626469938

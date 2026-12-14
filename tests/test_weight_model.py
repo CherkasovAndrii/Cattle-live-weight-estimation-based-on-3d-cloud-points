@@ -53,7 +53,8 @@ def test_missing_feature_fails_loudly(model, table):
 
 def test_few_reference_weighings_shift_only_the_intercept(model, table):
     heavier = table.assign(weight_kg=table["weight_kg"] + 50)
-    slope, intercept = model.calibrate_herd("farm-1", heavier.iloc[:5])
+    c = model.calibrate_herd("farm-1", heavier.iloc[:5])
+    slope, intercept = c.slope, c.intercept_kg
     assert slope == 1.0 and intercept == pytest.approx(50, abs=20)
     base = model.predict_row(table.iloc[20].to_dict()).weight_kg
     assert model.predict_row(table.iloc[20].to_dict(), herd="farm-1").weight_kg == pytest.approx(base + intercept)
@@ -62,7 +63,7 @@ def test_few_reference_weighings_shift_only_the_intercept(model, table):
 
 def test_ten_or_more_reference_weighings_also_fit_the_slope(model, table):
     scaled = table.assign(weight_kg=table["weight_kg"] * 0.7)
-    slope, _ = model.calibrate_herd("farm-2", scaled.iloc[:30])
+    slope = model.calibrate_herd("farm-2", scaled.iloc[:30]).slope
     assert slope == pytest.approx(0.7, abs=0.12)
     model.herd_corrections.pop("farm-2")
 

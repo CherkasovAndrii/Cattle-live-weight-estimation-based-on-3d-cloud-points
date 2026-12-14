@@ -76,7 +76,7 @@ def cmd_extract(args: argparse.Namespace) -> None:
     for herd in _load_herds(args, join=args.join):
         for skipped in herd.skipped:
             print(f"skip {herd.herd}/{skipped.animal_id}: {skipped.reason}")
-        table = extract_herd(herd.animals, workers=args.workers)
+        table = extract_herd(herd.animals, workers=args.workers, use_station=not args.head_from_shape)
         print(f"{herd.herd}: {len(table)} animals, {int((table['error'] != '').sum())} failed")
         tables.append(table)
     out = Path(args.out)
@@ -115,6 +115,7 @@ def cmd_evaluate(args: argparse.Namespace) -> None:
         results_markdown,
         write_figures,
         write_oof_csv,
+        write_splits_csv,
     )
     from cattle3d.evaluation.study import run_study
 
@@ -124,8 +125,9 @@ def cmd_evaluate(args: argparse.Namespace) -> None:
     REPORTS.mkdir(exist_ok=True)
     (REPORTS / "results.md").write_text(results_markdown(result) + "\n")
     write_oof_csv(result, REPORTS / "oof_predictions.csv")
+    write_splits_csv(table, seeds, REPORTS / "splits.csv")
     figures = write_figures(result, REPORTS / "figures")
-    print(f"wrote {REPORTS / 'results.md'}, {REPORTS / 'oof_predictions.csv'}")
+    print(f"wrote {REPORTS / 'results.md'}, {REPORTS / 'oof_predictions.csv'}, {REPORTS / 'splits.csv'}")
     for path in figures:
         print(f"wrote {path}")
 
@@ -149,16 +151,22 @@ def cmd_calibrate(args: argparse.Namespace) -> None:
     reference = pd.read_csv(args.reference)
     required = {"left", "right", "top", "weight_kg"}
     if not required <= set(reference.columns):
-        sys.exit(f"{args.reference} needs columns {sorted(required)}")
+        sys.exit(f"{args.reference} needs columns {sorted(required)} (optional: animal_id)")
     base = Path(args.reference).parent
     rows = []
     for _, r in reference.iterrows():
         rows.append({**features_from_files(_views(r["left"], r["right"], r["top"], base)),
-                     "weight_kg": float(r["weight_kg"])})
+                     "weight_kg": float(r["weight_kg"])}
+                    | ({"animal_id": str(r["animal_id"])} if "animal_id" in reference.columns else {}))
     model = WeightModel.load(Path(args.model))
-    slope, intercept = model.calibrate_herd(args.herd, pd.DataFrame(rows))
+    try:
+        c = model.calibrate_herd(args.herd, pd.DataFrame(rows))
+    except ValueError as exc:
+        sys.exit(f"calibration refused: {exc}")
     model.save(Path(args.model))
-    print(f"herd {args.herd!r}: weight = {slope:.3f} × model + {intercept:+.1f} kg ({len(rows)} reference animals)")
+    print(f"herd {args.herd!r}: weight = {c.slope:.3f} × model + {c.intercept_kg:+.1f} kg ({c.n_reference} reference animals)")
+    print(c.interval_note or f"{round((1 - c.alpha) * 100)} % interval: ±{c.half_width_kg:.1f} kg")
+    print(json.dumps(c.to_dict(), indent=2))
 
 
 def cmd_predict(args: argparse.Namespace) -> None:
@@ -179,7 +187,7 @@ def cmd_figures(args: argparse.Namespace) -> None:
     if table is not None and not args.no_results:
         from cattle3d.evaluation.study import run_study
 
-        study = run_study(table, seeds=tuple(range(args.seeds)))
+        study = run_study(table, seeds=tuple(range(args.seeds)), deployed=False)
     half_width = None
     if Path(args.model).is_file():
         from cattle3d.modeling.weight_model import WeightModel
@@ -322,6 +330,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--join", choices=["audited", "published"], default="audited")
     p.add_argument("--out", default=str(DEFAULT_FEATURES))
     p.add_argument("--workers", type=int, default=4)
+    p.add_argument("--head-from-shape", action="store_true",
+                   help="ignore the stations' head direction and guess each head end from shape (old behaviour)")
     p.set_defaults(func=cmd_extract)
 
     p = sub.add_parser("audit-join", help="re-derive the CowDatabase file-to-row join")
@@ -355,7 +365,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--left", required=True)
     p.add_argument("--right", required=True)
     p.add_argument("--top", required=True)
-    p.add_argument("--herd", help="apply this herd's stored calibration offset")
+    p.add_argument("--herd", help="apply this herd's stored calibration (slope, intercept and interval)")
     p.set_defaults(func=cmd_predict)
 
     p = sub.add_parser("figures", help="thesis schemes and figures, Ukrainian and English")

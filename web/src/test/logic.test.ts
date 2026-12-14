@@ -4,7 +4,7 @@ import type { Scan } from "../api/types";
 import { cloudFromBin } from "../components/CloudViewer";
 import { animalsFrom } from "../pages/Animals";
 import { assignFiles } from "../pages/Weigh";
-import { errorUk, plural, reasonUk } from "../lib/text";
+import { errorUk, intervalText, plural, reasonUk } from "../lib/text";
 
 const scan = (id: number, tag: string, day: number, w: number | null, extra: Partial<Scan> = {}): Scan => ({
   id, herd_id: 1, animal_tag: tag, created_utc: new Date(Date.UTC(2026, 9, day, 8)).toISOString(), status: "trusted",
@@ -22,6 +22,12 @@ describe("Ukrainian wording", () => {
     expect(errorUk(new ApiError(422, "scale weight 5 kg is outside 30-1500 kg"))).toBe("Маса на вагах 5 кг поза межами 30-1500 кг.");
     expect(errorUk(new ApiError(422, "at least 3 reference weighings are needed to calibrate a herd, got 1"))).toContain("щонайменше 3");
     expect(errorUk(new ApiError(0, "network"))).toBe("Немає зв’язку з сервером.");
+  });
+  it("says when a calibration has no interval", () => {
+    expect(reasonUk("no 90 % interval: 5 reference weighings, at least 9 are needed")).toBe("немає 90 % інтервалу: контрольних зважувань 5, потрібно щонайменше 9");
+    const c = { id: 1, created_utc: "", slope: 1, intercept_kg: 30, n_reference: 5, interval_half_width_kg: null, interval_status: "insufficient_reference" as const };
+    expect(intervalText(c)).toContain("щонайменше 9");
+    expect(intervalText({ ...c, interval_half_width_kg: 48.7, interval_status: "ok" })).toBe("інтервал ±48,7 кг");
   });
   it("chooses the plural form", () => {
     expect([1, 2, 5, 11, 21, 24, 112].map((n) => plural(n, "a", "b", "c"))).toEqual(["a", "b", "c", "c", "a", "b", "c"]);

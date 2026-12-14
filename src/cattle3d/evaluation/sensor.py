@@ -46,7 +46,14 @@ from cattle3d.geometry.quality import (
 from cattle3d.geometry.segment import SegmentationConfig, SegmentationError, fit_view_floor
 from cattle3d.io.ply import read_organized_cloud
 from cattle3d.modeling.calibration import fit_correction
-from cattle3d.pipeline import analyse_clouds, feature_row, features_from_clouds, map_in_processes, read_views
+from cattle3d.pipeline import (
+    analyse_clouds,
+    feature_row,
+    features_from_clouds,
+    map_in_processes,
+    read_views,
+    station_config,
+)
 from cattle3d.types import AnimalRecord, OrganizedCloud, View
 
 KINDS = ("noise", "scale", "dropout")
@@ -119,7 +126,9 @@ def _degraded_row(job: tuple[AnimalRecord, Perturbation, int]) -> dict[str, obje
     record, p, seed = job
     # A degraded view that cannot be segmented is a result (its error text), not a crash.
     return feature_row(
-        record, lambda r: features_from_clouds(perturb_views(read_views(r.view_paths), p, r.key, seed)), manual=False
+        record,
+        lambda r: features_from_clouds(perturb_views(read_views(r.view_paths), p, r.key, seed), station_config(r.herd)),
+        manual=False,
     )
 
 

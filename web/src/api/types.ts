@@ -16,7 +16,14 @@ export interface Calibration {
   slope: number;
   intercept_kg: number;
   n_reference: number;
-  interval_half_width_kg: number;
+  /** null: too few reference animals for an interval at this level (see interval_status) */
+  interval_half_width_kg: number | null;
+  interval_level?: number;
+  interval_status?: "ok" | "insufficient_reference" | "legacy_recalibrate";
+  interval_method?: string;
+  method?: "intercept" | "intercept+slope";
+  raw_range_kg?: number[] | null;
+  model_id?: string | null;
 }
 
 export interface Drift {
@@ -48,6 +55,8 @@ export interface Scan {
   weight_kg: number | null;
   lower_kg: number | null;
   upper_kg: number | null;
+  /** ok: lower/upper are a 90 % interval; unavailable: a weight without an interval; none: no weight */
+  interval_status?: "ok" | "unavailable" | "none";
   raw_weight_kg: number | null;
   calibration_id: number | null;
   model_version: string;

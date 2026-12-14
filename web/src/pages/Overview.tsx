@@ -5,7 +5,7 @@ import type { HerdStatus, Scan } from "../api/types";
 import { AgreementPlot, ScansPerDay } from "../components/charts";
 import { Card, ErrorBox, Loading, Pill, Stat } from "../components/ui";
 import { useApp, useHerdSummary } from "../lib/state";
-import { fmt, plural, when } from "../lib/text";
+import { fmt, intervalText, plural, when } from "../lib/text";
 
 export function driftText(st: HerdStatus): { text: string; tone: "ok" | "warn" | "bad" } {
   const d = st.drift;
@@ -41,7 +41,7 @@ export function Overview() {
         <Stat label="Тварин у системі" value={fmt(animals)} note={`${fmt(scans.length)} ${plural(scans.length, "сканування", "сканування", "сканувань")} загалом`} />
         <Stat label="Сканувань за 14 днів" value={fmt(recent.length)} note={recent.length ? `довірено ${fmt((100 * trusted) / recent.length)} %` : "ще немає"} />
         <Stat label="Калібрування" value={c ? `${c.n_reference}` : "немає"} unit={c ? "тварин" : undefined}
-          note={c ? `інтервал ±${fmt(c.interval_half_width_kg, 1)} кг` : `контрольних тварин ${status.n_reference_animals} з ${status.recommended_reference_animals}`}
+          note={c ? intervalText(c) : `контрольних тварин ${status.n_reference_animals} з ${status.recommended_reference_animals}`}
           tone={c ? "ok" : "warn"} />
         <Stat label="Контроль дрейфу" value={drift.tone === "ok" ? "норма" : drift.tone === "bad" ? "дрейф" : "чекає"} note={drift.text} tone={drift.tone} />
       </div>

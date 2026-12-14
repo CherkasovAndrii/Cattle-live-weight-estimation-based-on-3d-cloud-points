@@ -136,10 +136,14 @@ mean on a narrow, noisy herd).
 Every animal's 90 % conformal interval: ±42 kg (Angus) and ±30 kg (Hereford);
 8 of 94 and 9 of 101 animals fall outside. This picture uses one threshold for
 the whole herd, so about 10 % misses is expected by construction; the honest
-check is in `reports/results.md` (H4): calibrated on 30 animals and scored on
-the rest, coverage is 0.90 on both herds. The deployable model, trained on
-both herds, carries ±42.3 kg. After transfer with 20 reference animals the
-interval widens to ±54–95 kg, which is the price of a new herd.
+check is in `reports/results.md` (H4, deployed procedure): in an external CV
+where each training fold fits its own model and width, coverage is 0.91 on
+both herds (±42.6 kg Angus, ±33.0 kg Hereford). The deployable model, trained
+on both herds, carries ±42.3 kg. After transfer with 20 reference animals and
+the API's slope + intercept correction the interval is ±49–53 kg at 0.90–0.95
+coverage (the earlier ±54–95 kg came from an offset-only correction the system
+does not use; it is kept in the report as a historical control). With fewer
+than 9 reference animals there is no 90 % interval.
 
 ![zero shot](../reports/figures/thesis/en/11_zero_shot_transfer.png)
 

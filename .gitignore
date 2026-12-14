@@ -6,3 +6,6 @@ __pycache__/
 data/
 artifacts/
 *.joblib
+
+# Per-split runs of the research modules are large and regenerable.
+reports/experiments/*/runs_*.csv

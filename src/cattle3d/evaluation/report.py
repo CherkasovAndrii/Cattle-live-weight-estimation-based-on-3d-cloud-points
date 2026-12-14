@@ -48,6 +48,17 @@ def _coverage(c: tuple[float, float, float, float]) -> dict[str, str]:
     return {"coverage [95% range]": f"{c[0]:.3f} [{c[1]:.3f}, {c[2]:.3f}]", "half-width kg": f"{c[3]:.1f}"}
 
 
+def write_splits_csv(table: pd.DataFrame, seeds: tuple[int, ...], path: Path) -> None:
+    """The outer fold of every animal per seed, as the study used them."""
+    from cattle3d.evaluation.experiments import fold_assignments
+
+    frames = []
+    for herd in table["herd"].unique():
+        ids = table.loc[table["herd"] == herd, "animal_id"].astype(str).tolist()
+        frames.append(fold_assignments(ids, seeds=seeds).assign(herd=herd, role="test"))
+    pd.concat(frames)[["herd", "animal_id", "repeat", "fold", "role"]].to_csv(path, index=False)
+
+
 def write_oof_csv(result: StudyResult, path: Path) -> None:
     frames = []
     for herd, r in result.herds.items():
@@ -94,6 +105,24 @@ def results_markdown(result: StudyResult) -> str:
             _md_table(rows),
             "",
         ]
+
+    out += [
+        "### Error profile (same out-of-fold predictions)",
+        "",
+        "Bias is prediction minus scale weight. 'Mean seed MAE' is the average MAE of the five single-seed "
+        "runs; the tables above score the seed-averaged prediction. The deployed model is one seed.",
+        "",
+    ]
+    rows = []
+    for herd, r in result.herds.items():
+        for name in MODELS:
+            m = metrics(r.weight_kg, r.oof[name])
+            rows.append({
+                "herd": HERD_NAMES[herd], "model": name, "median |err|": f"{m.median_abs:.1f}",
+                "bias kg": f"{m.bias:+.1f}", "≤ 20 kg": f"{100 * m.within_20kg:.0f} %",
+                "≤ 5 %": f"{100 * m.within_5pct:.0f} %", "mean seed MAE": f"{r.seed_mae_mean[name]:.1f}",
+            })
+    out += [_md_table(rows), ""]
 
     out += [
         "## H1 (supporting): 3-D volume versus manual measurements",
@@ -204,11 +233,42 @@ def results_markdown(result: StudyResult) -> str:
     ]
     out += [_md_table(rows), ""]
 
+    if result.deployed_intervals:
+        out += [
+            "## H4: 90% intervals of the deployed procedure",
+            "",
+            "What the system shows, scored on animals that set neither the model nor its width. Within a herd: "
+            "external 5-fold CV (3 seeds), each training fold fits its own WeightModel and conformal width. "
+            "After transfer: the WeightModel of the source herd, calibrated on k random target animals by "
+            "`fit_correction` as the API does (intercept only below 5 animals; from 5, slope and intercept when "
+            "they predict the reference animals better leave-one-out and span 10 kg; LOO residuals of the same "
+            "rule; never narrower than the model interval; no interval below 9 "
+            "animals), scored on the other target animals, 500 draws. Ranges are 2.5–97.5 percentiles over "
+            "folds or draws; the full interval width is twice the half-width.",
+            "",
+        ]
+        rows = []
+        for d in result.deployed_intervals:
+            have = d.coverage is not None
+            rows.append({
+                "setting": d.setting,
+                "groups × animals": f"{d.groups} × {d.n_test:.0f}",
+                "coverage [range]": f"{d.coverage:.3f} [{d.coverage_low:.3f}, {d.coverage_high:.3f}]" if have else "—",
+                "half-width kg [range]": f"{d.half_width:.1f} [{d.half_width_low:.1f}, {d.half_width_high:.1f}]"
+                if have else "—",
+                "no interval": f"{100 * d.share_unavailable:.0f} %",
+                "MAE kg": f"{d.mae:.1f}",
+                "correction": d.method,
+            })
+        out += [_md_table(rows), ""]
+
     out += [
-        "## H4: 90% conformal intervals",
+        "## H4 historical control: offset-only procedure" if result.deployed_intervals else "## H4: 90% conformal intervals",
         "",
-        "Calibrated on 30 random animals (within herd) or on the 20 reference animals after "
-        "recalibration (transfer); coverage measured on the remaining animals, 500 draws.",
+        "Kept for comparison with earlier reports; not the procedure the system uses. Calibrated on 30 random "
+        "animals of the seed-averaged out-of-fold residuals (within herd) or on the in-sample residuals of the 20 "
+        "reference animals after an offset-only recalibration (transfer); coverage measured on the remaining "
+        "animals, 500 draws.",
         "",
     ]
     rows = [{"setting": f"within {HERD_NAMES[herd]}", **_coverage(r.conformal)} for herd, r in result.herds.items()]
