@@ -163,16 +163,26 @@ def _rig(text: str | None) -> Rig | None:
 class ConsoleFiles(StaticFiles):
     """The web console is a single-page app: a page address such as ``/herd``
     or ``/animals/UA-0427`` has no file behind it, so it gets ``index.html``
-    and the browser router draws the page. Missing assets and API paths stay 404."""
+    and the browser router draws the page. Missing assets and API paths stay 404.
+
+    Built bundles in ``assets/`` carry a content hash in their names and never
+    change, so browsers may keep them. Everything else, above all the page
+    that names the bundles, is revalidated on every load: without that header
+    a browser guesses a lifetime and keeps showing the old console after a
+    deploy."""
 
     async def get_response(self, path: str, scope: Any) -> Response:
         try:
-            return await super().get_response(path, scope)
+            response = await super().get_response(path, scope)
         except StarletteHTTPException as exc:
             last = path.rsplit("/", 1)[-1]
             if exc.status_code != 404 or "." in last or path.split("/", 1)[0] in ("v1", "figures"):
                 raise
-            return await super().get_response("index.html", scope)
+            response = await super().get_response("index.html", scope)
+        response.headers["Cache-Control"] = (
+            "public, max-age=31536000, immutable" if path.startswith("assets/") else "no-cache"
+        )
+        return response
 
 
 # ---- app ------------------------------------------------------------------------------
