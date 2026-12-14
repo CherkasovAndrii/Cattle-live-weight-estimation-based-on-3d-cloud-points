@@ -10,14 +10,16 @@ from __future__ import annotations
 import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from itertools import combinations
+from typing import TypeVar
 
 import numpy as np
 import pandas as pd
 
 from cattle3d.api.store import Calibration, Herd, NewScan, Scan, Store
 from cattle3d.geometry.quality import ViewQuality, quality_reasons, view_quality
-from cattle3d.geometry.rig import MergedViews, Rig, merge_views
-from cattle3d.geometry.segment import SegmentationError, SegmentationTrace
+from cattle3d.geometry.rig import SIDE_VIEWS, MergedViews, Rig, merge_views
+from cattle3d.geometry.segment import SegmentationError, SegmentationTrace, seen_from_above
 from cattle3d.modeling.calibration import (
     RECOMMENDED_CALIBRATION_ANIMALS,
     DriftCheck,
@@ -27,9 +29,10 @@ from cattle3d.modeling.calibration import (
 from cattle3d.modeling.weight_model import WeightModel
 from cattle3d.pipeline import analyse_clouds, features_from_clouds
 from cattle3d.preview import scan_preview
-from cattle3d.types import OrganizedCloud, View
+from cattle3d.types import ALL_VIEWS, OrganizedCloud, View
 
 Extractor = Callable[[dict[View, OrganizedCloud]], dict[str, float]]
+T = TypeVar("T")
 
 UNCALIBRATED = (
     f"herd not calibrated: expect a systematic shift; weigh {RECOMMENDED_CALIBRATION_ANIMALS} "
@@ -41,6 +44,10 @@ MIXED_VIEWS = (
 )
 CONTRADICTORY_VIEWS = (
     "the three views contradict each other: a cloud is in the wrong slot or shows another animal"
+)
+SWAPPED_SIDES = (
+    "the left and right clouds are in each other's slots: they line up with the station calibration "
+    "only when swapped"
 )
 # Body measures shown next to a weighing, from the same features the model used.
 PREVIEW_MEASURES = {
@@ -56,6 +63,11 @@ class NotFoundError(LookupError):
 
 class InvalidRequestError(ValueError):
     pass
+
+
+class WrongSlotsError(InvalidRequestError):
+    """The request put clouds into the wrong slots. Nothing is stored: the
+    scan itself may be fine, it was only uploaded wrongly."""
 
 
 @dataclass(frozen=True)
@@ -88,7 +100,28 @@ class _Analysis:
         return reasons
 
 
+def _check_slots(clouds: dict[View, OrganizedCloud]) -> None:
+    """Catch the slot mix-ups that need no segmentation. Dataset clouds share
+    one file name and size (``cloud.ply`` or ``22.ply`` in every view folder),
+    so the same file chosen twice is an easy mistake. Any other order of one
+    capture's three clouds, except left and right swapped, moves the top
+    camera's cloud out of the top slot."""
+    for a, b in combinations(ALL_VIEWS, 2):
+        if np.array_equal(clouds[a].xyz, clouds[b].xyz):
+            raise WrongSlotsError(f"the {a.value} and {b.value} clouds are the same file: "
+                                  "each slot needs the cloud of its own camera")
+    if seen_from_above(clouds[View.TOP]) is False:
+        where = next((v for v in SIDE_VIEWS if seen_from_above(clouds[v])), None)
+        raise WrongSlotsError("the cloud in the top slot was taken by a side camera" + (
+            f"; the top camera's cloud is in the {where.value} slot" if where else ""))
+
+
+def _swap_sides(views: dict[View, T]) -> dict[View, T]:
+    return {View.LEFT: views[View.RIGHT], View.RIGHT: views[View.LEFT], View.TOP: views[View.TOP]}
+
+
 def _analyse(clouds: dict[View, OrganizedCloud], station: Rig | None) -> _Analysis:
+    _check_slots(clouds)
     t0 = time.perf_counter()
     features, traces = analyse_clouds(clouds)
     analyse_ms = 1000 * (time.perf_counter() - t0)
@@ -96,6 +129,11 @@ def _analyse(clouds: dict[View, OrganizedCloud], station: Rig | None) -> _Analys
     merged = None
     if station is not None:
         merged = merge_views(clouds, traces, station)
+        # Side views are segmented alike and the weight uses only their mean
+        # and maximum, so a swap shows only here. Tried when the views fail to
+        # line up; no genuine scan of the public herds lines up when swapped.
+        if not merged.same_animal and merge_views(_swap_sides(clouds), _swap_sides(traces), station).same_animal:
+            raise WrongSlotsError(SWAPPED_SIDES)
         if merged.contradictory:
             raise ValueError(CONTRADICTORY_VIEWS)
     return _Analysis(features, traces, quality, merged, analyse_ms)
@@ -203,7 +241,11 @@ class WeightService:
     ) -> tuple[Scan, _Analysis | None]:
         if self.extract is not features_from_clouds and not preview:
             # An injected extractor (tests, other sensors) has no views to compare.
-            return self._scan(herd_id, animal_tag, lambda: _Analysis(self.extract(clouds)), scale_weight_kg)
+            def extract() -> _Analysis:
+                _check_slots(clouds)
+                return _Analysis(self.extract(clouds))
+
+            return self._scan(herd_id, animal_tag, extract, scale_weight_kg)
         station = rig or self.station_rigs.get(herd_id)
         return self._scan(herd_id, animal_tag, lambda: _analyse(clouds, station), scale_weight_kg)
 
@@ -224,6 +266,8 @@ class WeightService:
         analysis: _Analysis | None
         try:
             analysis = analyse()
+        except WrongSlotsError:
+            raise  # an upload mistake, not a scan to count as refused
         except (SegmentationError, ValueError) as exc:
             analysis = None
             new = NewScan(herd_id, animal_tag, "refused", [f"rescan: {exc}"], None, None, None, None,

@@ -122,6 +122,30 @@ def fit_view_floor(
     return fit_floor(cloud.xyz[usable], EXPECTED_UP[view], config)
 
 
+# A top camera sees the floor across its optical axis; a side camera sees it
+# below, and across its axis at most a wall or the animal's flank. In every
+# cloud of the two public herds (195 animals) the plane across the axis held at
+# least 4.4 times the points of the plane below in top views and at most 0.9
+# times in side views.
+TOP_VIEW_FLOOR_RATIO = 2.0
+
+
+def seen_from_above(cloud: OrganizedCloud, config: SegmentationConfig = SegmentationConfig()) -> bool | None:
+    """True when a top camera took this cloud, False when a side camera did,
+    None when too little is in range to tell (segmentation refuses it then).
+    Tells a cloud that was put into the wrong slot."""
+    usable = cloud.in_range(config.min_range_m, config.max_range_m)
+    if usable.sum() < config.min_component_pixels:
+        return None
+    share = {}
+    for view in (View.TOP, View.LEFT):
+        try:
+            share[view] = fit_view_floor(cloud, usable, view, config)[1]
+        except SegmentationError:
+            share[view] = 0.0
+    return share[View.TOP] > TOP_VIEW_FLOOR_RATIO * share[View.LEFT]
+
+
 def _grid_components(mask: np.ndarray, depth: np.ndarray, jump: float) -> np.ndarray:
     """Label 4-connected pixels of ``mask`` whose depths differ by < ``jump``."""
     h, w = mask.shape

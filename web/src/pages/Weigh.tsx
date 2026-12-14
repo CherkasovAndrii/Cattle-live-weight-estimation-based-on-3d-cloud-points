@@ -8,7 +8,7 @@ import { VIEWS, type DemoSample, type ScanResult, type View } from "../api/types
 import { CloudViewer, cloudFromPreview } from "../components/CloudViewer";
 import { Card, ErrorBox, KeyValues, Pill } from "../components/ui";
 import { useApp } from "../lib/state";
-import { errorUk, fmt, mb, parseKg, reasonUk, VIEW_UK } from "../lib/text";
+import { errorUk, fmt, mb, parseKg, reasonUk, sameFileUk, sidesSwapped, VIEW_UK } from "../lib/text";
 
 type Picked = Partial<Record<View, { blob: Blob; label: string }>>;
 
@@ -31,13 +31,33 @@ export function assignFiles(files: File[]): { picked: Picked; guessed: boolean }
   return { picked, guessed: rest.length > 0 };
 }
 
-function Slot({ view, file, onPick }: { view: View; file?: { blob: Blob; label: string }; onPick: (f: File) => void }) {
+async function sameBytes(a: Blob, b: Blob): Promise<boolean> {
+  if (a === b) return true;
+  if (a.size !== b.size) return false;
+  const [x, y] = await Promise.all([a.arrayBuffer(), b.arrayBuffer()]).then((bufs) => bufs.map((buf) => new Uint8Array(buf)));
+  return x.every((byte, i) => byte === y[i]);
+}
+
+/** Slots holding the same file. Dataset clouds share one name and size in
+ * every view folder (`cloud.ply`, `22.ply`), so only the bytes tell. */
+export async function sameFiles(picked: Picked): Promise<[View, View][]> {
+  const pairs: [View, View][] = [];
+  for (const [i, a] of VIEWS.entries()) {
+    for (const b of VIEWS.slice(i + 1)) {
+      const x = picked[a]?.blob, y = picked[b]?.blob;
+      if (x && y && (await sameBytes(x, y))) pairs.push([a, b]);
+    }
+  }
+  return pairs;
+}
+
+function Slot({ view, file, twin, onPick }: { view: View; file?: { blob: Blob; label: string }; twin: boolean; onPick: (f: File) => void }) {
   const input = useRef<HTMLInputElement>(null);
   const [over, setOver] = useState(false);
   return (
     <button
       type="button"
-      className={`slot ${file ? "ready" : ""} ${over ? "over" : ""}`}
+      className={`slot ${file ? "ready" : ""} ${twin ? "twin" : ""} ${over ? "over" : ""}`}
       onClick={() => input.current?.click()}
       onDragOver={(e) => { e.preventDefault(); setOver(true); }}
       onDragLeave={() => setOver(false)}
@@ -63,6 +83,8 @@ export function Weigh() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<ScanResult | null>(null);
+  const [twins, setTwins] = useState<[View, View][]>([]);
+  const [swapOffer, setSwapOffer] = useState<Picked | null>(null); // the files the server found with left and right swapped
   const many = useRef<HTMLInputElement>(null);
   const timer = useRef<number>(0);
   const resultRef = useRef<HTMLDivElement>(null);
@@ -70,8 +92,13 @@ export function Weigh() {
   const samples = useMemo(() => (demo ? demo.samples.filter((s) => s.herd_id === herdId) : []), [demo, herdId]);
   useEffect(() => { setSample(null); setFiles({}); setTag(""); setScale(""); }, [herdId]);
   useEffect(() => () => clearTimeout(timer.current), []);
+  useEffect(() => {
+    let live = true;
+    sameFiles(files).then((t) => { if (live) setTwins(t); });
+    return () => { live = false; };
+  }, [files]);
 
-  const ready = VIEWS.every((v) => files[v]) && tag.trim() !== "" && !busy && herdId != null;
+  const ready = VIEWS.every((v) => files[v]) && twins.length === 0 && tag.trim() !== "" && !busy && herdId != null;
 
   const pickOne = (v: View, f: File) => { setSample(null); setGuessed(false); setFiles((p) => ({ ...p, [v]: { blob: f, label: f.name } })); };
   const pickMany = (list: FileList | null) => {
@@ -119,7 +146,7 @@ export function Weigh() {
       changed();
       if (matchMedia("(max-width: 899px)").matches) setTimeout(() => resultRef.current?.scrollIntoView({ behavior: "smooth" }), 50);
     } catch (e) {
-      clearTimeout(timer.current); setStep(-1); setError(errorUk(e));
+      clearTimeout(timer.current); setStep(-1); setError(errorUk(e)); setSwapOffer(sidesSwapped(e) ? files : null);
     } finally { setBusy(false); }
   }
 
@@ -146,8 +173,9 @@ export function Weigh() {
             </div>
           )}
           <div className="slots">
-            {VIEWS.map((v) => <Slot key={v} view={v} file={files[v]} onPick={(f) => pickOne(v, f)} />)}
+            {VIEWS.map((v) => <Slot key={v} view={v} file={files[v]} twin={twins.some((t) => t.includes(v))} onPick={(f) => pickOne(v, f)} />)}
           </div>
+          {twins.map(([a, b]) => <p key={a + b} className="bad-note">{sameFileUk(a, b)}</p>)}
           <button type="button" className="btn ghost" onClick={() => many.current?.click()}>Обрати три файли разом</button>
           <input ref={many} type="file" accept=".ply" multiple hidden onChange={(e) => { pickMany(e.target.files); e.target.value = ""; }} />
           {guessed && <p className="warn-note">Назви файлів не вказують камеру, тому порядок вгадано. Перевірте, що кожна хмара у своєму слоті.</p>}
@@ -168,6 +196,11 @@ export function Weigh() {
             </ol>
           )}
           <ErrorBox text={error} />
+          {swapOffer === files && (
+            <button type="button" className="btn ghost" onClick={() => { setFiles({ ...files, left: files.right, right: files.left }); setError(null); }}>
+              Поміняти ліву й праву хмари місцями
+            </button>
+          )}
         </Card>
       </div>
       <div className="col" ref={resultRef}>

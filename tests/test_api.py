@@ -17,7 +17,7 @@ from cattle3d.modeling.models import PHYSICS_FEATURE, VOLUME_FEATURES
 from cattle3d.modeling.weight_model import WeightModel
 from cattle3d.pipeline import features_from_clouds
 from cattle3d.types import OrganizedCloud, View
-from tests.conftest import write_pcl_ply
+from tests.conftest import station_scenes, write_pcl_ply
 
 KEY = "test-key"
 AUTH = {"X-API-Key": KEY}
@@ -70,9 +70,9 @@ def _ply(scene: np.ndarray) -> bytes:
 
 
 @pytest.fixture(scope="module")
-def plys(side_scene_module, top_scene_module):
-    side, top = _ply(side_scene_module), _ply(top_scene_module)
-    return {"left": side, "right": side, "top": top}
+def plys():
+    """One animal seen by the three cameras of a station (tests/conftest.py)."""
+    return {view: _ply(scene) for view, scene in station_scenes().items()}
 
 
 @pytest.fixture(scope="module")
